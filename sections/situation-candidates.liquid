@@ -1,0 +1,28 @@
+{%- comment -%}Compact real search data for species- and vote-aware shopping recommendations.{%- endcomment -%}
+{%- paginate search.results by 50 -%}
+  <script type="application/json" data-situation-candidates>
+    {
+      "products": [
+        {%- assign emitted = 0 -%}
+        {%- for item in search.results -%}
+          {%- if item.object_type == 'product' -%}
+            {%- if emitted > 0 -%},{%- endif -%}
+            {
+              "handle": {{ item.handle | json }},
+              "title": {{ item.title | json | replace: '<', '\u003c' }},
+              "product_type": {{ item.type | json | replace: '<', '\u003c' }},
+              "tags": {{ item.tags | json | replace: '<', '\u003c' }},
+              "body_html": {{ item.description | json | replace: '<', '\u003c' }},
+              "variants": [{"available": {{ item.available | json }}}]
+            }
+            {%- assign emitted = emitted | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+      ],
+      "next": {{ paginate.next.url | json }}
+    }
+  </script>
+{%- endpaginate -%}
+{% schema %}
+{ "name": "Situation candidates", "settings": [] }
+{% endschema %}

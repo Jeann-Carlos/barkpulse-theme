@@ -1,0 +1,254 @@
+{%- comment -%}
+  Problem-first navigation. Need routes are the primary homepage choice;
+  optional category cards remain available for directory-style pages or a
+  merchant who wants a more expansive homepage later.
+{%- endcomment -%}
+
+{%- assign s = section.settings -%}
+{%- assign category_count = 0 -%}
+{%- for block in section.blocks -%}
+  {%- if block.type == 'category' -%}{%- assign category_count = category_count | plus: 1 -%}{%- endif -%}
+{%- endfor -%}
+
+<section class="rt-sec" id="shop-by-need">
+  <div class="rt-wrap">
+    <div class="rt-sechead">
+      <div class="rt-sechead__text">
+        <h2 class="rt-h2">{{ s.heading | default: 'Start with what your pet needs' }}</h2>
+        {%- if s.subheading != blank -%}<p>{{ s.subheading }}</p>{%- endif -%}
+      </div>
+      <a href="{{ s.link_url | default: routes.collections_url }}" class="rt-textlink">
+        {{ s.link_label | default: 'See all categories' }}
+        {% render 'rt-icon', icon: 'arrow-right' %}
+      </a>
+    </div>
+
+    {%- assign has_needs = false -%}
+    {%- for block in section.blocks -%}{%- if block.type == 'need' -%}{%- assign has_needs = true -%}{%- endif -%}{%- endfor -%}
+
+    {%- if has_needs -%}
+      <div class="rt-needs">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'need' -%}
+            {%- assign need_url = block.settings.url | default: '/collections/all' -%}
+            {%- unless need_url contains 'filter.v.availability' -%}
+              {%- assign need_url = need_url | append: '?filter.v.availability=1' -%}
+            {%- endunless -%}
+            {%- liquid
+              assign need_image = blank
+              case block.settings.icon
+                when 'collar'
+                  assign need_image = 'petpulse-category-collars-leashes.webp'
+                when 'bed'
+                  assign need_image = 'petpulse-category-beds-comfort.webp'
+                when 'bowl'
+                  assign need_image = 'petpulse-category-bowls-feeding.webp'
+                when 'toy'
+                  assign need_image = 'petpulse-category-toys-play.webp'
+                when 'brush'
+                  assign need_image = 'petpulse-category-grooming-care.webp'
+                when 'carrier'
+                  assign need_image = 'petpulse-category-carriers-travel.webp'
+                when 'stethoscope'
+                  assign need_image = 'petpulse-category-health-wellness.webp'
+                when 'droplet'
+                  assign need_image = 'petpulse-category-waste-cleanup.webp'
+                when 'paw'
+                  assign need_image = 'petpulse-category-apparel-style.webp'
+                when 'bird'
+                  assign need_image = 'petpulse-shop-birds.webp'
+              endcase
+            -%}
+            <a class="rt-need{% if need_image != blank %} rt-need--photo{% endif %}" href="{{ need_url }}" {{ block.shopify_attributes }}>
+              {%- if need_image != blank -%}
+                <span class="rt-need__photo"><img src="{{ need_image | asset_url }}" width="120" height="120" loading="lazy" alt=""></span>
+              {%- else -%}
+                <span class="rt-need__icon">{% render 'rt-icon', icon: block.settings.icon %}</span>
+              {%- endif -%}
+              <span class="rt-need__body">
+                <strong>{{ block.settings.label }}</strong>
+                {%- if block.settings.text != blank -%}<span>{{ block.settings.text }}</span>{%- endif -%}
+              </span>
+              <span class="rt-need__arrow" aria-hidden="true">{% render 'rt-icon', icon: 'arrow-right' %}</span>
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if category_count > 0 -%}
+      <h3 class="rt-h3 rt-subsection-title">{{ s.needs_heading | default: 'Or browse by category' }}</h3>
+      <div class="rt-cats{% if category_count == 9 %} rt-cats--nine{% endif %}">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'category' -%}
+          {%- liquid
+            comment
+              A `collection` setting already yields a Collection object, so
+              indexing `collections[…]` with it double-dereferences and blows up
+              on any handle the store does not have. Take it directly, and treat
+              every field as possibly absent — a merchant deleting a collection
+              must not take the homepage down.
+            endcomment
+            assign coll = block.settings.collection
+
+            # Auto-link alternate CJ Dropshipping collection handles if primary collection is empty or unset
+            if coll == blank or coll.products_count == 0
+              assign handle_key = block.settings.fallback_url | remove: '/collections/'
+              if handle_key == 'collars-leashes'
+                if collections['dog-collars'].products_count > 0
+                  assign coll = collections['dog-collars']
+                elsif collections['collars'].products_count > 0
+                  assign coll = collections['collars']
+                elsif collections['harnesses'].products_count > 0
+                  assign coll = collections['harnesses']
+                endif
+              elsif handle_key == 'beds-crates'
+                if collections['dog-beds'].products_count > 0
+                  assign coll = collections['dog-beds']
+                elsif collections['beds'].products_count > 0
+                  assign coll = collections['beds']
+                endif
+              elsif handle_key == 'bowls-feeding'
+                if collections['pet-bowls'].products_count > 0
+                  assign coll = collections['pet-bowls']
+                elsif collections['feeding'].products_count > 0
+                  assign coll = collections['feeding']
+                endif
+              elsif handle_key == 'toys-enrichment'
+                if collections['dog-toys'].products_count > 0
+                  assign coll = collections['dog-toys']
+                elsif collections['toys'].products_count > 0
+                  assign coll = collections['toys']
+                endif
+              elsif handle_key == 'grooming-care'
+                if collections['pet-grooming'].products_count > 0
+                  assign coll = collections['pet-grooming']
+                elsif collections['grooming'].products_count > 0
+                  assign coll = collections['grooming']
+                endif
+              endif
+            endif
+
+            assign url = block.settings.fallback_url | default: '/collections/all'
+            if coll != blank and coll.url != blank
+              assign url = coll.url
+            endif
+            unless url contains 'filter.v.availability'
+              assign url = url | append: '?filter.v.availability=1'
+            endunless
+
+            assign name = block.settings.label
+            if name == blank
+              assign name = coll.title | default: 'Category'
+            endif
+
+            assign count = 0
+            if coll != blank and coll.products_count != blank
+              assign count = coll.products_count
+            endif
+
+            assign tile_image = block.settings.image
+            if tile_image == blank and coll != blank
+              assign tile_image = coll.featured_image
+            endif
+          -%}
+          <a class="rt-cat{% if tile_image == blank %} rt-cat--bare{% endif %}" href="{{ url }}" {{ block.shopify_attributes }}>
+            {%- if tile_image != blank -%}
+              {{ tile_image | image_url: width: 600 | image_tag:
+                   widths: '300,450,600',
+                   sizes: '(max-width: 900px) 46vw, 23vw',
+                   loading: 'lazy',
+                   alt: name }}
+            {%- endif -%}
+            <span class="rt-cat__veil"></span>
+            <span class="rt-cat__body">
+              <span>
+                <span class="rt-cat__name">{{ name }}</span>
+                {%- if count > 0 -%}
+                  <span class="rt-cat__meta rt-num">{{ count }} item{{ count | pluralize: '', 's' }}</span>
+                {%- elsif block.settings.meta != blank -%}
+                  <span class="rt-cat__meta">{{ block.settings.meta }}</span>
+                {%- endif -%}
+              </span>
+              <span class="rt-cat__arrow">{% render 'rt-icon', icon: 'arrow-right' %}</span>
+            </span>
+          </a>
+        {%- endif -%}
+      {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Category navigation",
+  "max_blocks": 20,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Start with what your pet needs" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Choose the problem you are solving. We will take you to the most relevant part of the catalogue." },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "See all categories" },
+    { "type": "url", "id": "link_url", "label": "Link URL" },
+    { "type": "text", "id": "needs_heading", "label": "Category card heading", "default": "Or browse by category" }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category card",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Falls back to the collection image. Use a dog or cat with the product in frame." },
+        { "type": "text", "id": "label", "label": "Label override" },
+        { "type": "text", "id": "meta", "label": "Caption when the collection is empty" },
+        { "type": "url", "id": "fallback_url", "label": "Link when no collection is set" }
+      ]
+    },
+    {
+      "type": "need",
+      "name": "Need shortcut",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Pulls on the leash" },
+        { "type": "text", "id": "text", "label": "Destination summary", "default": "Collars, leashes and harnesses" },
+        { "type": "url", "id": "url", "label": "Link" },
+        { "type": "select", "id": "icon", "label": "Icon", "default": "collar", "options": [
+          { "value": "collar", "label": "Collar" },
+          { "value": "leash", "label": "Leash" },
+          { "value": "bed", "label": "Bed" },
+          { "value": "bowl", "label": "Bowl" },
+          { "value": "toy", "label": "Toy" },
+          { "value": "brush", "label": "Grooming" },
+          { "value": "stethoscope", "label": "Health" },
+          { "value": "carrier", "label": "Carrier" },
+          { "value": "bone", "label": "Treats" },
+          { "value": "droplet", "label": "Cleaning" },
+          { "value": "bird", "label": "Bird" },
+          { "value": "paw", "label": "Paw" }
+        ]}
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Category navigation",
+      "blocks": [
+        { "type": "category", "settings": { "label": "Collars & leashes", "fallback_url": "/collections/collars-leads-harnesses" } },
+        { "type": "category", "settings": { "label": "Apparel & style", "fallback_url": "/collections/apparel-style" } },
+        { "type": "category", "settings": { "label": "Beds & comfort", "fallback_url": "/collections/beds-comfort" } },
+        { "type": "category", "settings": { "label": "Bowls & feeding", "fallback_url": "/collections/bowls-feeding" } },
+        { "type": "category", "settings": { "label": "Toys & enrichment", "fallback_url": "/collections/toys-play" } },
+        { "type": "category", "settings": { "label": "Grooming & care", "fallback_url": "/collections/grooming-care" } },
+        { "type": "category", "settings": { "label": "Health & wellness", "fallback_url": "/collections/health-wellness" } },
+        { "type": "category", "settings": { "label": "Carriers & travel", "fallback_url": "/collections/carriers-travel" } },
+        { "type": "category", "settings": { "label": "Waste bags & cleanup", "fallback_url": "/collections/waste-cleanup" } },
+        { "type": "category", "settings": { "label": "Bird essentials", "fallback_url": "/collections/birds" } },
+        { "type": "need", "settings": { "label": "Pulls on the leash", "icon": "collar", "url": "/collections/collars-leads-harnesses" } },
+        { "type": "need", "settings": { "label": "Aching joints", "icon": "bed", "url": "/collections/beds-comfort" } },
+        { "type": "need", "settings": { "label": "Eats too fast", "icon": "bowl", "url": "/collections/bowls-feeding" } },
+        { "type": "need", "settings": { "label": "Bored indoors", "icon": "toy", "url": "/collections/toys-play" } },
+        { "type": "need", "settings": { "label": "Sheds everywhere", "icon": "brush", "url": "/collections/grooming-care" } },
+        { "type": "need", "settings": { "label": "Anxious in the car", "icon": "carrier", "url": "/collections/carriers-travel" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

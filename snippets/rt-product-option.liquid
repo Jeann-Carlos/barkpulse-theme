@@ -1,0 +1,147 @@
+{%- liquid
+  assign name_down = option.name | downcase
+  assign option_label = option.name | capitalize
+  assign option_value_key = option.selected_value | downcase | remove: ' ' | remove: '-'
+  assign is_default = false
+  assign is_color = false
+  assign is_size = false
+  assign is_composite_size = false
+  assign is_collar_fit = false
+  assign product_title_down = product.title | downcase
+  if product_title_down contains 'collar'
+    unless product_title_down contains 'recovery' or product_title_down contains 'cone' or product_title_down contains 'case'
+      assign is_collar_fit = true
+    endunless
+  endif
+  assign recognized_colors = 'black,white,red,blue,green,pink,purple,yellow,orange,brown,grey,gray,beige,navy,teal,gold,silver,khaki,rose,coffee,mint' | split: ','
+  assign recognized_sizes = 'XXS,XS,S,M,L,XL,XXL,XXXL,2XL,3XL,4XL' | split: ','
+  assign recognized_color_count = 0
+  assign recognized_size_count = 0
+  assign plain_size_count = 0
+
+  if name_down == 'style'
+    for option_value in option.values
+      assign option_value_down = option_value | downcase | strip
+      if recognized_colors contains option_value_down
+        assign recognized_color_count = recognized_color_count | plus: 1
+      endif
+      assign option_value_up = option_value_down | upcase
+      if recognized_sizes contains option_value_up
+        assign plain_size_count = plain_size_count | plus: 1
+      endif
+      if option_value_down contains '-'
+        assign size_suffix = option_value_down | split: '-' | last | upcase | strip
+        if recognized_sizes contains size_suffix
+          assign recognized_size_count = recognized_size_count | plus: 1
+        endif
+      endif
+    endfor
+    if recognized_color_count == option.values.size and option.values.size > 1
+      assign option_label = 'Color'
+      assign name_down = 'color'
+    endif
+    if plain_size_count == option.values.size and option.values.size > 1
+      assign name_down = 'size'
+      assign option_label = 'Size'
+    elsif recognized_size_count > 1
+      assign is_composite_size = true
+      assign option_label = 'Color & size'
+    endif
+  endif
+
+  if name_down == 'title' and option.values.size == 1 and option_value_key == 'defaulttitle'
+    assign is_default = true
+  elsif name_down == 'title'
+    assign option_label = 'Option'
+  endif
+  if name_down == 'specifications' or name_down == 'specification'
+    assign option_label = 'Pack option'
+  elsif name_down == 'quantity'
+    assign option_label = 'Pack quantity'
+  endif
+  if name_down contains 'color' or name_down contains 'colour'
+    assign is_color = true
+  elsif name_down contains 'size' or name_down contains 'length' or name_down contains 'weight'
+    assign is_size = true
+  endif
+-%}
+
+{%- unless is_default -%}
+  <div class="rt-opt" data-option-index="{{ opt_index }}" hidden
+       {% if is_color or is_size %}role="radiogroup"{% endif %} aria-label="{{ option_label | escape }}">
+    <div class="rt-opt__head">
+      <span class="rt-opt__name">{{ option_label | escape }}{% if is_color or is_size %}: <span class="rt-opt__value" data-option-value>{{ option.selected_value | escape }}</span>{% endif %}</span>
+      {%- if has_size_guide and is_size or has_size_guide and is_composite_size -%}
+        <button type="button" class="rt-opt__guide" data-size-guide>
+          Size guide
+        </button>
+      {%- endif -%}
+    </div>
+
+    {%- if is_color -%}
+      <div class="rt-swatches">
+        {%- for value in option.values -%}
+          {%- liquid
+            assign swatch_variant = nil
+            assign is_avail = false
+            for pv in product.variants
+              if pv.options[opt_index] == value
+                if pv.image and swatch_variant == nil
+                  assign swatch_variant = pv
+                endif
+                if pv.available
+                  assign is_avail = true
+                endif
+              endif
+            endfor
+          -%}
+          <button type="button" class="rt-swatch" role="radio"
+                  data-value="{{ value | escape }}" data-available="{{ is_avail }}"
+                  aria-checked="{% if option.selected_value == value %}true{% else %}false{% endif %}"
+                  aria-label="{{ option_label | escape }}: {{ value | escape }}{% unless is_avail %} (unavailable){% endunless %}" title="{{ value | escape }}">
+            {%- assign swatch_color = value | downcase | strip -%}
+            <span class="rt-swatch__fill" style="--sw: {% if swatch_variant %}url({{ swatch_variant.image | image_url: width: 90 }}){% elsif recognized_colors contains swatch_color %}{{ swatch_color }}{% else %}var(--bp-well){% endif %};"></span>
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- elsif is_size -%}
+      <div class="rt-sizes">
+        {%- for value in option.values -%}
+          {%- liquid
+            assign is_avail = false
+            for pv in product.variants
+              if pv.options[opt_index] == value and pv.available
+                assign is_avail = true
+              endif
+            endfor
+          -%}
+          <button type="button" class="rt-size" role="radio"
+                  data-value="{{ value | escape }}" data-available="{{ is_avail }}"
+                  aria-checked="{% if option.selected_value == value %}true{% else %}false{% endif %}"
+                  aria-label="{{ option_label | escape }}: {{ value | escape }}{% unless is_avail %} (unavailable){% endunless %}">{{ value | escape }}</button>
+        {%- endfor -%}
+      </div>
+      {%- if name_down contains 'size' or name_down contains 'length' -%}
+        {%- if is_collar_fit -%}
+          <p class="rt-opt__hint">Measure around your pet’s neck where the collar will sit, then compare with the listed dimensions. If this product gives only size letters, ask us for measurements before ordering.</p>
+        {%- else -%}
+          <p class="rt-opt__hint">Compare the listed measurements with what you need before ordering. If dimensions are missing, contact us first.</p>
+        {%- endif -%}
+      {%- endif -%}
+    {%- else -%}
+      <label class="visually-hidden" for="Option{{ opt_index }}">{{ option_label | escape }}</label>
+      <select class="rt-select" id="Option{{ opt_index }}" data-option-index="{{ opt_index }}">
+        {%- for value in option.values -%}
+          <option value="{{ value | escape }}" {% if option.selected_value == value %}selected{% endif %}>{{ value | escape }}</option>
+        {%- endfor -%}
+      </select>
+      {%- if is_composite_size -%}
+        {%- if is_collar_fit -%}
+          <p class="rt-opt__hint">This choice combines color and size. Measure around your pet’s neck where the collar will sit. {% if has_size_guide %}Compare it with the sizing guide before ordering.{% else %}Compare it with the product details; if measurements are missing, ask us before ordering.{% endif %}</p>
+        {%- else -%}
+          <p class="rt-opt__hint">This choice combines color and size. {% if has_size_guide %}Check the sizing guide before ordering.{% else %}Check the description for measurements, or contact us if you need help choosing a fit.{% endif %}</p>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+{%- endunless -%}

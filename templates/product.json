@@ -1,0 +1,77 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "printify_personalize": {
+          "type": "shopify://apps/printify-print-on-demand/blocks/personalize_button/019a5dbe-775d-7320-afec-36b77e3421a0",
+          "settings": {
+            "use_default_theme_style": false,
+            "button_text": "Add personalized design",
+            "button_text_with_personalization": "Remove saved design",
+            "button_extra_classes": "rt-btn rt-btn--dark rt-btn--lg rt-btn--block",
+            "button_extra_classes_with_personalization": "rt-btn rt-btn--outline rt-btn--lg rt-btn--block",
+            "button_color": "#241C16",
+            "text_color": "#ffffff",
+            "button_padding": "16px 30px",
+            "font_size": "15px",
+            "border_radius": "10px",
+            "modal_title": "Personalize Your Product"
+          }
+        }
+      },
+      "block_order": ["printify_personalize"],
+      "settings": {
+        "atc_label": "Add to cart",
+        "show_payment_button": true,
+        "pitch": "Review the available options and supplier-provided details before choosing the right fit for your pet.",
+        "show_autoship": true,
+        "ship_title": "Secure checkout",
+        "ship_text": "Payment and checkout are handled securely through Shopify.",
+        "returns_title": "Questions before ordering?",
+        "returns_text": "Contact us if you need help interpreting a size, style, or product option.",
+        "guarantee_title": "Check the selected option",
+        "guarantee_text": "Confirm the chosen style, size, color, and product details before checkout.",
+        "cert_1": "",
+        "cert_2": "",
+        "cert_3": "",
+        "desc_heading": "Description",
+        "show_size_guide": false
+      }
+    },
+    "situation_voting": {
+      "type": "product-situation-voting",
+      "settings": {
+        "heading": "Where does this product fit?",
+        "text": "Tell us whether this product belongs in the situations below. Your answers refine the recommendations you see.",
+        "limit": 6,
+        "feedback_endpoint": ""
+      }
+    },
+    "product_recommendations": {
+      "type": "product-recommendations",
+      "settings": {
+        "heading": "Similar essentials worth comparing",
+        "text": "Alternatives matched to the same everyday situations.",
+        "limit": 4
+      }
+    },
+    "recently_viewed": {
+      "type": "recently-viewed",
+      "settings": {
+        "heading": "Recently viewed",
+        "limit": 4
+      }
+    }
+  },
+  "order": ["main", "situation_voting", "product_recommendations", "recently_viewed"]
+}

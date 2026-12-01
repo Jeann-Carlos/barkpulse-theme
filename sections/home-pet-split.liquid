@@ -1,0 +1,72 @@
+{%- liquid
+  assign s = section.settings
+  assign dog_href = s.dog_url
+  assign cat_href = s.cat_url
+  assign bird_href = s.bird_url
+  if dog_href == blank
+    assign dog_href = routes.search_url | append: '?type=product&options%5Bunavailable_products%5D=hide&q=-tag%3Aspecies-cat%20AND%20-tag%3Aspecies-bird'
+  endif
+  if cat_href == blank
+    assign cat_href = routes.search_url | append: '?type=product&options%5Bunavailable_products%5D=hide&q=tag%3Aspecies-cat'
+  endif
+  if bird_href == blank
+    assign bird_href = collections['birds'].url | default: '/collections/birds'
+  endif
+-%}
+
+<section class="rt-sec pp-pet-split" aria-labelledby="PetSplitHeading-{{ section.id }}">
+  <div class="rt-wrap">
+    <div class="rt-sechead pp-pet-split__head">
+      <div>
+        <h2 class="rt-h2" id="PetSplitHeading-{{ section.id }}">{{ s.heading | escape }}</h2>
+        {%- if s.subheading != blank -%}<p>{{ s.subheading | escape }}</p>{%- endif -%}
+      </div>
+    </div>
+
+    <div class="pp-pet-split__grid">
+      <a class="pp-pet-split__card pp-pet-split__card--dog" href="{{ dog_href }}">
+        <img src="{{ 'petpulse-shop-dogs.webp' | asset_url }}" width="1200" height="900" loading="lazy" alt="A happy dog standing in a warm, sunlit entryway">
+        <span class="pp-pet-split__shade" aria-hidden="true"></span>
+        <span class="pp-pet-split__content">
+          <span class="pp-pet-split__title">Dogs</span>
+          <span class="pp-pet-split__link">{{ s.dog_label | escape }} {% render 'rt-icon', icon: 'arrow-right' %}</span>
+        </span>
+      </a>
+
+      <a class="pp-pet-split__card pp-pet-split__card--cat" href="{{ cat_href }}">
+        <img src="{{ 'petpulse-shop-cats.webp' | asset_url }}" width="1200" height="900" loading="lazy" alt="A tabby cat sitting in a warm, sunlit living room">
+        <span class="pp-pet-split__shade" aria-hidden="true"></span>
+        <span class="pp-pet-split__content">
+          <span class="pp-pet-split__title">Cats</span>
+          <span class="pp-pet-split__link">{{ s.cat_label | escape }} {% render 'rt-icon', icon: 'arrow-right' %}</span>
+        </span>
+      </a>
+
+      <a class="pp-pet-split__card pp-pet-split__card--bird" href="{{ bird_href }}">
+        <img src="{{ 'petpulse-shop-birds.webp' | asset_url }}" width="1200" height="900" loading="lazy" alt="A cockatiel perched in a warm, sunlit living room">
+        <span class="pp-pet-split__shade" aria-hidden="true"></span>
+        <span class="pp-pet-split__content">
+          <span class="pp-pet-split__title">Birds</span>
+          <span class="pp-pet-split__link">{{ s.bird_label | escape }} {% render 'rt-icon', icon: 'arrow-right' %}</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Shop by pet",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Made for the way they live" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Start with your pet, then narrow the catalogue by the need at hand." },
+    { "type": "text", "id": "dog_label", "label": "Dog link label", "default": "Shop dog essentials" },
+    { "type": "url", "id": "dog_url", "label": "Dog link" },
+    { "type": "text", "id": "cat_label", "label": "Cat link label", "default": "Shop cat essentials" },
+    { "type": "url", "id": "cat_url", "label": "Cat link" },
+    { "type": "text", "id": "bird_label", "label": "Bird link label", "default": "Shop bird essentials" },
+    { "type": "url", "id": "bird_url", "label": "Bird link" }
+  ],
+  "presets": [{ "name": "Shop by pet" }]
+}
+{% endschema %}

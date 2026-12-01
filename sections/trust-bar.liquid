@@ -1,0 +1,61 @@
+{%- comment -%}
+  Optional proof strip. It ships empty and should only be enabled after real
+  review, press, or certification evidence has been entered.
+{%- endcomment -%}
+
+{%- assign s = section.settings -%}
+
+<div class="rt-trustbar">
+  <div class="rt-wrap">
+    <div class="rt-trustbar__in">
+      {%- if s.rating > 0 and s.review_count != blank -%}
+        <p class="rt-trustbar__proof">
+          {% render 'rt-stars', rating: s.rating, label_only: true %}
+          <span><strong class="rt-num">{{ s.rating }}</strong> from <strong class="rt-num">{{ s.review_count }}</strong> {{ s.proof_noun | default: 'customer reviews' }}</span>
+        </p>
+      {%- endif -%}
+
+      {%- if s.press_1 != blank -%}
+        <div class="rt-trustbar__press" aria-label="Press coverage">
+          {%- if s.press_1 != blank %}<span>{{ s.press_1 }}</span>{% endif -%}
+          {%- if s.press_2 != blank %}<span>{{ s.press_2 }}</span>{% endif -%}
+          {%- if s.press_3 != blank %}<span>{{ s.press_3 }}</span>{% endif -%}
+          {%- if s.press_4 != blank %}<span>{{ s.press_4 }}</span>{% endif -%}
+        </div>
+      {%- endif -%}
+
+      <div class="rt-trustbar__certs">
+        {%- if s.cert_1 != blank -%}
+          <span class="rt-chip">{% render 'rt-icon', icon: 'stethoscope' %}{{ s.cert_1 }}</span>
+        {%- endif -%}
+        {%- if s.cert_2 != blank -%}
+          <span class="rt-chip">{% render 'rt-icon', icon: 'leaf' %}{{ s.cert_2 }}</span>
+        {%- endif -%}
+        {%- if s.cert_3 != blank -%}
+          <span class="rt-chip">{% render 'rt-icon', icon: 'shield-check' %}{{ s.cert_3 }}</span>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Proof strip",
+  "settings": [
+    { "type": "range", "id": "rating", "label": "Aggregate rating", "min": 0, "max": 5, "step": 0.1, "default": 0 },
+    { "type": "text", "id": "review_count", "label": "Review count" },
+    { "type": "text", "id": "proof_noun", "label": "What the count describes", "default": "customer reviews" },
+    { "type": "header", "content": "Press" },
+    { "type": "text", "id": "press_1", "label": "Outlet 1" },
+    { "type": "text", "id": "press_2", "label": "Outlet 2" },
+    { "type": "text", "id": "press_3", "label": "Outlet 3" },
+    { "type": "text", "id": "press_4", "label": "Outlet 4" },
+    { "type": "header", "content": "Certifications" },
+    { "type": "text", "id": "cert_1", "label": "First" },
+    { "type": "text", "id": "cert_2", "label": "Second" },
+    { "type": "text", "id": "cert_3", "label": "Third" }
+  ],
+  "presets": [{ "name": "Proof strip" }]
+}
+{% endschema %}

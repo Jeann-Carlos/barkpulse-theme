@@ -1,0 +1,95 @@
+{%- comment -%}
+  Offers. One offer carries the section at editorial scale and two stack
+  beside it, so the page has a hierarchy instead of three equal claims
+  competing for the same click.
+{%- endcomment -%}
+
+{%- assign s = section.settings -%}
+
+<section class="rt-sec" id="Offers">
+  <div class="rt-wrap">
+    <div class="rt-sechead">
+      <div class="rt-sechead__text">
+        <h2 class="rt-h2">{{ s.heading | default: 'Catalogue highlight' }}</h2>
+        {%- if s.subheading != blank -%}<p>{{ s.subheading }}</p>{%- endif -%}
+      </div>
+      <a href="{{ s.link_url | default: routes.all_products_collection_url }}" class="rt-textlink">
+        {{ s.link_label | default: 'All current offers' }}
+        {% render 'rt-icon', icon: 'arrow-right' %}
+      </a>
+    </div>
+
+    <div class="rt-offers">
+      {%- for block in section.blocks -%}
+        {%- if forloop.first -%}
+          <a class="rt-offer rt-offer--tall" href="{{ block.settings.url | default: '/collections/all' }}" {{ block.shopify_attributes }}>
+            {%- if block.settings.image != blank -%}
+              {{ block.settings.image | image_url: width: 1000 | image_tag:
+                   widths: '500,750,1000', sizes: '(max-width: 860px) 100vw, 55vw',
+                   loading: 'lazy', alt: block.settings.title }}
+            {%- endif -%}
+            <span class="rt-flag rt-offer__flag{% if block.settings.tone == 'pine' %} rt-flag--pine{% elsif block.settings.tone == 'brass' %} rt-flag--brass{% endif %}">{{ block.settings.flag }}</span>
+            <h3 class="rt-h2">{{ block.settings.title }}</h3>
+            <p>{{ block.settings.text }}</p>
+            <span class="rt-offer__go">{{ block.settings.cta | default: 'Shop the offer' }} {% render 'rt-icon', icon: 'arrow-right' %}</span>
+          </a>
+          <div class="rt-offers__stack">
+        {%- else -%}
+          <a class="rt-offer" href="{{ block.settings.url | default: '/collections/all' }}" {{ block.shopify_attributes }}>
+            {%- if block.settings.image != blank -%}
+              {{ block.settings.image | image_url: width: 700 | image_tag:
+                   widths: '350,520,700', sizes: '(max-width: 860px) 100vw, 40vw',
+                   loading: 'lazy', alt: block.settings.title }}
+            {%- endif -%}
+            <span class="rt-flag rt-offer__flag{% if block.settings.tone == 'pine' %} rt-flag--pine{% elsif block.settings.tone == 'brass' %} rt-flag--brass{% endif %}">{{ block.settings.flag }}</span>
+            <h3 class="rt-h3">{{ block.settings.title }}</h3>
+            <p>{{ block.settings.text }}</p>
+            <span class="rt-offer__go">{{ block.settings.cta | default: 'Shop the offer' }} {% render 'rt-icon', icon: 'arrow-right' %}</span>
+          </a>
+        {%- endif -%}
+
+        {%- if forloop.last and section.blocks.size > 1 -%}</div>{%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Offers",
+  "max_blocks": 3,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Catalogue highlight" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Standing savings on the things that run out, plus the bundles owners ask for most." },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "All current offers" },
+    { "type": "url", "id": "link_url", "label": "Link URL" }
+  ],
+  "blocks": [
+    {
+      "type": "offer",
+      "name": "Offer",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "flag", "label": "Flag", "default": "Catalogue highlight" },
+        { "type": "select", "id": "tone", "label": "Flag tone", "default": "signal", "options": [
+          { "value": "signal", "label": "Signal orange" },
+          { "value": "pine", "label": "Field pine" },
+          { "value": "brass", "label": "Brass" }
+        ]},
+        { "type": "text", "id": "title", "label": "Title", "default": "Browse a featured category" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Use this section only for a real, currently available offer or catalogue highlight." },
+        { "type": "text", "id": "cta", "label": "Link label", "default": "Browse products" },
+        { "type": "url", "id": "url", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Offers",
+      "blocks": [
+        { "type": "offer", "settings": { "flag": "Catalogue highlight", "tone": "signal", "title": "Browse a featured category", "text": "Replace this text with a real, currently available offer or catalogue highlight.", "cta": "Browse products" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

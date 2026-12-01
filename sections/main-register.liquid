@@ -1,0 +1,57 @@
+{%- comment -%}
+  Create account. Same rt-authcard shell as login for visual continuity.
+{%- endcomment -%}
+
+<div class="rt-wrap">
+  <div class="rt-account-auth">
+    <header class="rt-colhead rt-colhead--center">
+      <h1 class="rt-h1">Create an account</h1>
+      <p class="rt-colhead__desc">Save addresses and track orders faster next time.</p>
+    </header>
+
+    <div class="rt-authcard">
+      {%- form 'create_customer' -%}
+        {%- if form.errors -%}
+          <div class="rt-form__err" role="alert">
+            <ul role="list">
+              {%- for field in form.errors -%}
+                <li>{{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}</li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        <div class="rt-field-row">
+          <div class="rt-field">
+            <label for="RegisterFirstName">First name</label>
+            <input type="text" id="RegisterFirstName" name="customer[first_name]" autocomplete="given-name" value="{{ form.first_name | escape }}">
+          </div>
+          <div class="rt-field">
+            <label for="RegisterLastName">Last name</label>
+            <input type="text" id="RegisterLastName" name="customer[last_name]" autocomplete="family-name" value="{{ form.last_name | escape }}">
+          </div>
+        </div>
+
+        <div class="rt-field">
+          <label for="RegisterEmail">Email</label>
+          <input type="email" id="RegisterEmail" name="customer[email]" autocomplete="email" autocapitalize="off" spellcheck="false" value="{{ form.email | escape }}" required>
+        </div>
+
+        <div class="rt-field">
+          <label for="RegisterPassword">Password</label>
+          <input type="password" id="RegisterPassword" name="customer[password]" autocomplete="new-password" required>
+        </div>
+
+        <button type="submit" class="rt-btn rt-btn--primary rt-btn--block rt-btn--lg">Create account</button>
+      {%- endform -%}
+    </div>
+
+    <p class="rt-authcard__foot">Already have an account? <a href="{{ routes.account_login_url }}">Sign in</a></p>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Register"
+}
+{% endschema %}

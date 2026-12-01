@@ -1,0 +1,85 @@
+{%- if predictive_search.performed -%}
+  <div class="rt-predictive__panel" data-predictive-panel>
+    {%- if predictive_search.resources.queries.size > 0 -%}
+      <div class="rt-predictive__group">
+        <p class="rt-predictive__label">Suggested searches</p>
+        <ul role="listbox">
+          {%- for query in predictive_search.resources.queries limit: 3 -%}
+            <li role="option">
+              <a class="rt-predictive__query" href="{{ query.url }}&options[unavailable_products]=hide">
+                {% render 'rt-icon', icon: 'search' %}
+                <span>{{ query.styled_text }}</span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+
+    {%- if predictive_search.resources.collections.size > 0 -%}
+      <div class="rt-predictive__group">
+        <p class="rt-predictive__label">Categories</p>
+        <ul role="listbox">
+          {%- for collection in predictive_search.resources.collections limit: 3 -%}
+            <li role="option">
+              <a class="rt-predictive__collection" href="{{ collection.url }}?filter.v.availability=1">
+                <span>{{ collection.title }}</span>
+                {% render 'rt-icon', icon: 'arrow-right' %}
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+
+    {%- if predictive_search.resources.products.size > 0 -%}
+      <div class="rt-predictive__group rt-predictive__group--products">
+        <p class="rt-predictive__label">Available products</p>
+        <ul role="listbox">
+          {%- for product in predictive_search.resources.products limit: 5 -%}
+            {%- liquid
+              assign predictive_title = product.metafields.custom.display_title.value | default: product.title
+              assign predictive_need_count = 0
+              for product_tag in product.tags
+                assign tag_prefix = product_tag | slice: 0, 5
+                if tag_prefix == 'need-'
+                  assign predictive_need_count = predictive_need_count | plus: 1
+                endif
+              endfor
+            -%}
+            <li role="option">
+              <a class="rt-predictive__product" href="{{ product.url }}">
+                <span class="rt-predictive__media">
+                  {%- if product.featured_image -%}
+                    {{ product.featured_image | image_url: width: 120 | image_tag: loading: 'lazy', widths: '60, 120', alt: predictive_title }}
+                  {%- endif -%}
+                </span>
+                <span class="rt-predictive__product-copy">
+                  <strong>{{ predictive_title | truncate: 66 }}</strong>
+                  <span class="rt-predictive__product-meta">
+                    <small>{% if product.price_varies %}From {% endif %}{{ product.price_min | money }}</small>
+                    {%- if predictive_need_count > 0 -%}
+                      <small class="rt-predictive__match">
+                        {% render 'rt-icon', icon: 'check-circle' %}
+                        {{ predictive_need_count }} {{ predictive_need_count | pluralize: 'situation match', 'situation matches' }}
+                      </small>
+                    {%- endif -%}
+                  </span>
+                </span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+
+    <a class="rt-predictive__all" href="{{ routes.search_url }}?q={{ predictive_search.terms | url_encode }}&type=product&options[prefix]=last&options[unavailable_products]=hide">
+      View all results for “{{ predictive_search.terms }}”
+      {% render 'rt-icon', icon: 'arrow-right' %}
+    </a>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{ "name": "Predictive search", "settings": [] }
+{% endschema %}

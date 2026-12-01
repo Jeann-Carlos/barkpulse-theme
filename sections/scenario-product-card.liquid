@@ -1,0 +1,26 @@
+{%- comment -%}Single product-card fragment fetched by the homepage needs builder.{%- endcomment -%}
+<div data-scenario-product-card class="pp-setup-product">
+  {% render 'rt-product-card', product: product, hide_atc: true %}
+  <div class="pp-setup-controls">
+    <p class="pp-setup-role" data-setup-role hidden></p>
+    <p class="pp-setup-match" data-setup-match></p>
+    <label class="pp-setup-include"><input type="checkbox" data-setup-include {% unless product.available %}disabled{% endunless %}> Include in my setup<span class="visually-hidden">: {{ product.title | escape }}</span></label>
+    <label>Option<span class="visually-hidden"> for {{ product.title | escape }}</span>
+      <select data-setup-variant required {% unless product.available %}disabled{% endunless %}>
+        {% if product.variants.size > 1 %}<option value="" disabled selected>Choose an option</option>{% endif %}
+        {% for variant in product.variants %}
+          <option value="{{ variant.id }}" data-price="{{ variant.price }}" {% unless variant.available %}disabled{% endunless %} {% if product.variants.size == 1 and variant.id == product.selected_or_first_available_variant.id %}selected{% endif %}>{{ variant.title | replace: 'Default Title', 'Standard' | escape }} — {{ variant.price | money_with_currency }}{% unless variant.available %} · Unavailable{% endunless %}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Quantity<span class="visually-hidden"> for {{ product.title | escape }}</span><input data-setup-quantity type="number" min="1" max="99" step="1" value="1" inputmode="numeric" required {% unless product.available %}disabled{% endunless %}></label>
+    {% unless product.available %}<p>Currently unavailable.</p>{% endunless %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Scenario product card",
+  "settings": []
+}
+{% endschema %}

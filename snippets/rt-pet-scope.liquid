@@ -1,0 +1,56 @@
+{%- comment -%}
+  Pet-first catalogue switcher.
+
+  Shopify's configured storefront filters currently expose only availability
+  and price. These links use Shopify's native search grammar so species
+  filtering remains server-rendered, paginated, and shareable.
+
+  Inputs:
+    category_tag   Optional canonical Pet Pulse category tag (for example bp-toys)
+    category_title Optional human-readable category name
+    collection_url URL used for the unfiltered "All pets" state
+    active_scope   all, dog, cat, or bird
+{%- endcomment -%}
+
+{%- liquid
+  assign scope = active_scope | default: 'all'
+  assign approved_catalog_url = collections['all'].url | default: '/collections/all'
+  assign all_url = collection_url | default: approved_catalog_url
+  assign bird_url = collections['birds'].url | default: '/collections/birds'
+
+  if category_tag != blank
+    assign cat_query = 'tag:' | append: category_tag | append: ' AND tag:species-cat'
+    assign dog_query = 'tag:' | append: category_tag | append: ' AND -tag:species-cat AND -tag:species-bird'
+  else
+    assign cat_query = 'tag:species-cat'
+    assign dog_query = '-tag:species-cat AND -tag:species-bird'
+  endif
+
+  if category_tag contains 'bird-'
+    assign bird_url = collection_url | default: bird_url
+  endif
+  if scope == 'bird'
+    assign all_url = approved_catalog_url
+  endif
+
+  assign cat_query_encoded = cat_query | url_encode
+  assign dog_query_encoded = dog_query | url_encode
+  assign cat_url = routes.search_url | append: '?type=product&options%5Bunavailable_products%5D=hide&q=' | append: cat_query_encoded
+  assign dog_url = routes.search_url | append: '?type=product&options%5Bunavailable_products%5D=hide&q=' | append: dog_query_encoded
+-%}
+
+<nav class="rt-pet-scope" aria-label="Choose a pet for this category">
+  <div class="rt-pet-scope__intro">
+    <span class="rt-pet-scope__icon">{% render 'rt-icon', icon: 'paw' %}</span>
+    <span>
+      <strong>Who are you shopping for?</strong>
+      <small>{% if scope == 'bird' %}Switch pets or continue with bird essentials.{% elsif category_title != blank %}Narrow {{ category_title | downcase }} before you compare.{% else %}Start with your pet, then compare what fits.{% endif %}</small>
+    </span>
+  </div>
+  <div class="rt-pet-scope__choices">
+    <a data-scope-pet="all" href="{{ all_url }}"{% if scope == 'all' %} aria-current="page"{% endif %}>All pets</a>
+    <a data-scope-pet="dog" href="{{ dog_url }}"{% if scope == 'dog' %} aria-current="page"{% endif %}>Dogs</a>
+    <a data-scope-pet="cat" href="{{ cat_url }}"{% if scope == 'cat' %} aria-current="page"{% endif %}>Cats</a>
+    <a data-scope-pet="bird" href="{{ bird_url }}"{% if scope == 'bird' %} aria-current="page"{% endif %}>Birds</a>
+  </div>
+</nav>

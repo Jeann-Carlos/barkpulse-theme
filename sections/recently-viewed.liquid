@@ -1,0 +1,37 @@
+{%- comment -%}
+  Optional device-local history. Product cards use the same Liquid partial as
+  the catalogue, preserving real prices, options and availability.
+{%- endcomment -%}
+
+<recently-viewed
+  id="RecentlyViewed"
+  class="rt-recently-viewed"
+  data-current="{{ product.handle | escape }}"
+  data-limit="{{ section.settings.limit }}"
+  data-money-format="{{ shop.money_format | escape }}"
+  hidden>
+  <section class="rt-sec" aria-labelledby="RecentlyViewedHeading-{{ section.id }}">
+    <div class="rt-wrap">
+      <div class="rt-sechead">
+        <div class="rt-sechead__text">
+          <h2 class="rt-h2" id="RecentlyViewedHeading-{{ section.id }}">{{ section.settings.heading }}</h2>
+        </div>
+      </div>
+      <div class="rt-grid" data-recently-viewed-grid style="--cols: {{ section.settings.limit }};"></div>
+      <p class="rt-shelf__status" role="status" data-recently-viewed-status></p>
+      <button type="button" class="rt-btn rt-btn--outline rt-shelf__retry" data-recently-viewed-retry hidden>Try again</button>
+    </div>
+  </section>
+</recently-viewed>
+
+<script src="{{ 'recently-viewed.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Recently viewed",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Recently viewed" },
+    { "type": "range", "id": "limit", "label": "Products to show", "min": 2, "max": 6, "step": 1, "default": 4 }
+  ]
+}
+{% endschema %}

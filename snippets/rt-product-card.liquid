@@ -1,0 +1,196 @@
+{%- comment -%}
+  Product card.
+
+  Ratings render only when a real rating exists (`reviews.rating` metafield,
+  written by Shopify Product Reviews and most review apps) or when the card is
+  explicitly rendered as a demo fixture. The previous version printed "4.8 (86)"
+  under every product in the store whether or not anyone had reviewed it.
+
+  Usage: {% render 'rt-product-card', product: product %}
+         {% render 'rt-product-card', demo: true, demo_title: '…', … %}
+{%- endcomment -%}
+
+{%- liquid
+  assign is_demo = false
+  if demo == true or product == nil or product == blank or product.title == blank
+    assign is_demo = true
+  endif
+
+  if is_demo
+    assign title = demo_title | default: 'Field Control Harness'
+    assign url = demo_url | default: '#'
+    assign price_now = demo_price | default: '$39.99'
+    assign price_was = demo_compare | default: ''
+    assign img = demo_image
+    assign rating = demo_rating
+    assign rating_count = demo_reviews
+    assign flag = demo_flag
+    assign available = true
+    assign has_options = false
+    assign spec = demo_spec
+  else
+    assign variant = product.selected_or_first_available_variant
+    assign title = product.title | strip
+    assign display_title = product.metafields.custom.display_title.value | default: title
+    assign url = product.url
+    assign available = product.available
+    assign has_options = false
+    if product.variants.size > 1
+      assign has_options = true
+    endif
+
+    if product.price_varies
+      assign price_now = product.price_min | money
+    else
+      assign price_now = product.price | money
+    endif
+
+    assign price_was = ''
+    assign save_pct = 0
+    if product.compare_at_price > product.price
+      assign price_was = product.compare_at_price | money
+      assign diff = product.compare_at_price | minus: product.price
+      assign save_pct = diff | times: 100.0 | divided_by: product.compare_at_price | round
+    endif
+
+    assign img = product.featured_image
+
+    assign rating = product.metafields.reviews.rating.value.rating
+    assign rating_count = product.metafields.reviews.rating_count.value
+
+    assign flag = ''
+    if save_pct > 0
+      assign flag = 'Save ' | append: save_pct | append: '%'
+    endif
+
+    capture category_label
+      render 'rt-category-label', product_type: product.type
+    endcapture
+    assign spec = category_label | strip
+  endif
+
+  assign show_atc = true
+  if hide_atc == true
+    assign show_atc = false
+  endif
+
+  assign product_need_count = 0
+  unless is_demo
+    for product_tag in product.tags
+      assign tag_prefix = product_tag | slice: 0, 5
+      if tag_prefix == 'need-'
+        assign product_need_count = product_need_count | plus: 1
+      endif
+    endfor
+  endunless
+
+  capture product_need_ids
+    unless is_demo
+      for product_tag in product.tags
+        assign tag_prefix = product_tag | slice: 0, 5
+        if tag_prefix == 'need-'
+          echo product_tag | remove_first: 'need-' | append: ' '
+        endif
+      endfor
+    endunless
+  endcapture
+  assign product_need_ids = product_need_ids | strip
+-%}
+
+<article class="rt-card"
+  {%- unless is_demo %}
+    data-product-handle="{{ product.handle | escape }}"
+    data-product-title="{{ title | escape }}"
+    data-product-type="{{ product.type | escape }}"
+    data-product-tags="{{ product.tags | join: ',' | escape }}"
+    data-product-available="{{ available }}"
+  {%- endunless %}
+  {%- if need_filterable %} data-product-needs="{{ product_need_ids | escape }}" hidden{% endif %}>
+  <div class="rt-card__media{% unless img %} rt-card__media--empty{% endunless %}">
+    <div class="rt-card__flags">
+      {%- if flag != blank -%}
+        <span class="rt-flag">{{ flag }}</span>
+      {%- endif -%}
+      {%- if available == false -%}
+        <span class="rt-flag rt-flag--out">Unavailable to order</span>
+      {%- endif -%}
+    </div>
+
+    {%- if is_demo -%}
+      {%- if img != blank -%}
+        <img src="{{ img }}" alt="{{ title | escape }}" width="600" height="600" loading="lazy">
+      {%- endif -%}
+    {%- elsif img -%}
+      {{ img | image_url: width: 700 | image_tag:
+           widths: '260,400,560,700',
+           sizes: '(max-width: 480px) 46vw, (max-width: 820px) 46vw, (max-width: 1100px) 30vw, 22vw',
+           loading: 'lazy',
+           alt: title }}
+    {%- else -%}
+      {% render 'rt-icon', icon: 'image' %}
+    {%- endif -%}
+
+    {%- unless is_demo -%}
+      <button type="button" class="rt-card__qv" data-quickview="{{ product.handle }}" data-quickview-title="{{ display_title | truncatewords: 10 | escape }}">Quick view</button>
+      <button type="button" class="rt-card__wish" data-wishlist-toggle="{{ product.handle }}" aria-pressed="false" aria-label="Save {{ display_title | default: title | truncatewords: 6 | escape }} to saved items">
+        {% render 'rt-icon', icon: 'heart' %}
+      </button>
+    {%- endunless -%}
+  </div>
+
+  <div class="rt-card__body">
+    {%- if rating -%}
+      {% render 'rt-stars', rating: rating, count: rating_count %}
+    {%- elsif spec != blank -%}
+      <p class="rt-card__spec">{{ spec }}</p>
+    {%- endif -%}
+
+    <h3 class="rt-card__title"><a href="{{ url }}">{{ display_title | default: title | truncatewords: 10 }}</a></h3>
+
+    {%- if product_need_count > 0 -%}
+      <p class="rt-card__match">
+        {% render 'rt-icon', icon: 'check-circle' %}
+        <span>{{ product_need_count }} {{ product_need_count | pluralize: 'situation match', 'situation matches' }}</span>
+      </p>
+    {%- endif -%}
+
+    {%- if has_options -%}
+      <p class="rt-card__sub">
+        {% render 'rt-icon', icon: 'tag' %}
+        {{ product.variants.size }} {{ product.variants.size | pluralize: 'option', 'options' }} listed
+      </p>
+    {%- endif -%}
+
+    <div class="rt-price">
+      <span class="rt-price__now{% if price_was != blank %} rt-price__now--sale{% endif %} rt-num">
+        {%- if product.price_varies %}From {% endif -%}{{ price_now }}
+      </span>
+      {%- if price_was != blank -%}
+        <s class="rt-price__was rt-num">{{ price_was }}</s>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if show_atc -%}
+    <div class="rt-card__foot">
+      {%- if available == false -%}
+        <a class="rt-btn rt-btn--outline rt-btn--block" href="{{ url }}">View product</a>
+      {%- elsif is_demo -%}
+        <a class="rt-btn rt-btn--primary rt-btn--block" href="{{ url }}">
+          {% render 'rt-icon', icon: 'cart' %} Add to cart
+        </a>
+      {%- elsif has_options -%}
+        <a class="rt-btn rt-btn--outline rt-btn--block" href="{{ url }}">Choose options</a>
+      {%- else -%}
+        {%- form 'product', product, id: null -%}
+          <input type="hidden" name="id" value="{{ variant.id }}">
+          <input type="hidden" value="{{ display_title | escape }}" data-display-title>
+          <button class="rt-btn rt-btn--primary rt-btn--block" type="submit" name="add">
+            {% render 'rt-icon', icon: 'cart' %} Add to cart
+          </button>
+          <p class="rt-news__err" data-atc-error hidden></p>
+        {%- endform -%}
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</article>

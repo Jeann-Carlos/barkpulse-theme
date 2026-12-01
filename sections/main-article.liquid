@@ -1,0 +1,121 @@
+{%- comment -%}
+  Single blog article. Crumb+h1 header pattern, then a readable content column
+  narrower than the shop pages (this is a Read surface, not a shelf).
+{%- endcomment -%}
+
+<div class="rt-wrap">
+  <article class="rt-article">
+    <header class="rt-colhead">
+      <nav class="rt-crumbs" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">Home</a>
+        {% render 'rt-icon', icon: 'chevron-right' %}
+        <a href="{{ blog.url }}">{{ blog.title }}</a>
+        {% render 'rt-icon', icon: 'chevron-right' %}
+        <span aria-current="page">{{ article.title }}</span>
+      </nav>
+
+      <h1 class="rt-h1">{{ article.title }}</h1>
+
+      <p class="rt-article__meta rt-num">
+        {{ article.published_at | date: '%B %d, %Y' }}
+        {%- if article.author != blank %} &middot; {{ article.author | escape }}{% endif -%}
+      </p>
+
+      {%- if article.tags.size > 0 -%}
+        <ul class="rt-article__tags" role="list">
+          {%- for tag in article.tags -%}
+            <li><a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="rt-flag rt-flag--pine">{{ tag }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </header>
+
+    {%- if article.image -%}
+      <div class="rt-article__hero">
+        <img
+          src="{{ article.image | image_url: width: 1600 }}"
+          srcset="{{ article.image | image_url: width: 800 }} 800w, {{ article.image | image_url: width: 1600 }} 1600w"
+          sizes="(min-width: 900px) 900px, 100vw"
+          alt="{{ article.image.alt | default: article.title | escape }}"
+          width="1600" height="900"
+          loading="eager">
+      </div>
+    {%- endif -%}
+
+    <div class="rt-article__body rt-prose">
+      {{ article.content }}
+    </div>
+
+    {%- if blog.comments_enabled? -%}
+      <div class="rt-article__comments">
+        <h2 class="rt-h3">{{ article.comments_count }} {{ article.comments_count | pluralize: 'comment', 'comments' }}</h2>
+
+        {%- if article.comments.size > 0 -%}
+          <ul class="rt-comments" role="list">
+            {%- for comment in article.comments -%}
+              <li class="rt-comment">
+                <div class="rt-comment__body">{{ comment.content }}</div>
+                <p class="rt-comment__meta rt-num">{{ comment.author | escape }} &middot; {{ comment.created_at | date: '%B %d, %Y' }}</p>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        {%- form 'new_comment', article -%}
+          {%- if form.posted_successfully? -%}
+            <p class="rt-form__ok">
+              {% render 'rt-icon', icon: 'check-circle' %}
+              {%- if blog.moderated? -%}
+                Thanks — your comment is awaiting approval.
+              {%- else -%}
+                Thanks for your comment.
+              {%- endif -%}
+            </p>
+          {%- else -%}
+            {%- if form.errors -%}
+              <div class="rt-form__err" role="alert">
+                <ul role="list">
+                  {%- for field in form.errors -%}
+                    <li>{{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}</li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+            <div class="rt-field">
+              <label for="CommentAuthor">Name</label>
+              <input type="text" id="CommentAuthor" name="comment[author]" value="{{ form.author | escape }}" autocomplete="name" required>
+            </div>
+            <div class="rt-field">
+              <label for="CommentEmail">Email</label>
+              <input type="email" id="CommentEmail" name="comment[email]" value="{{ form.email | escape }}" autocomplete="email" autocapitalize="off" spellcheck="false" required>
+            </div>
+            <div class="rt-field">
+              <label for="CommentBody">Comment</label>
+              <textarea id="CommentBody" name="comment[body]" rows="5" required>{{ form.body | escape }}</textarea>
+            </div>
+            <button type="submit" class="rt-btn rt-btn--primary">Post comment</button>
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+    {%- endif -%}
+
+    <nav class="rt-article__pager" aria-label="More articles">
+      {%- if blog.previous_article -%}
+        <a href="{{ blog.previous_article }}" class="rt-article__pager-link rt-article__pager-link--prev">
+          {% render 'rt-icon', icon: 'arrow-left' %} Previous article
+        </a>
+      {%- endif -%}
+      {%- if blog.next_article -%}
+        <a href="{{ blog.next_article }}" class="rt-article__pager-link rt-article__pager-link--next">
+          Next article {% render 'rt-icon', icon: 'arrow-right' %}
+        </a>
+      {%- endif -%}
+    </nav>
+  </article>
+</div>
+
+{% schema %}
+{
+  "name": "Blog post"
+}
+{% endschema %}

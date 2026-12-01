@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {createRequire} from 'node:module';
+const require=createRequire(path.join(process.env.PETPULSE_TEST_RUNTIME || path.join(os.tmpdir(),'petpulse-dom-tests'),'package.json'));
+const {JSDOM}=require('jsdom');
+const dom=new JSDOM('<button id="outside">Outside</button><petpulse-category-menu><details data-department-menu><summary>Shop categories</summary><div class="pp-departments__intro"><a href="/collections">All categories</a></div><a id="category" href="/collections/toys-play">Toys</a></details></petpulse-category-menu>',{url:'https://preview.example.test/',runScripts:'outside-only',pretendToBeVisual:true});
+const {window}=dom, document=window.document;
+const preference=new window.EventTarget();preference.matches=false;window.matchMedia=()=>preference;
+const root=document.querySelector('petpulse-category-menu'),menu=root.querySelector('details'),summary=root.querySelector('summary'),link=root.querySelector('#category'),intro=root.querySelector('.pp-departments__intro a'),outside=document.querySelector('#outside');
+window.eval(fs.readFileSync(new URL('../assets/header-navigation.js',import.meta.url),'utf8'));
+menu.open=true;link.focus();
+const escape=new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true});link.dispatchEvent(escape);
+assert.equal(menu.open,false);assert.equal(document.activeElement,summary);assert.equal(escape.defaultPrevented,true);
+menu.open=true;link.focus();outside.focus();assert.equal(menu.open,false);
+menu.open=true;summary.focus();link.focus();assert.equal(menu.open,true,'Normal Tab movement within the disclosure must remain available');
+outside.click();assert.equal(menu.open,false);
+console.log('PASS header disclosure: Escape returns focus, moving within the native menu stays open, and outside click/focus closes it.');
+
+menu.open=true;link.focus();const handled=new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true});handled.preventDefault();link.dispatchEvent(handled);assert.equal(menu.open,true,'Do not intercept an already-handled app event');
+preference.matches=true;preference.dispatchEvent(new window.Event('change'));assert.equal(menu.open,true,'Visible category focus must survive reflow');
+intro.focus();preference.dispatchEvent(new window.Event('change'));assert.equal(menu.open,false);assert.equal(document.activeElement,summary);
+console.log('PASS header reflow: only a focused desktop-only introduction is recovered when it becomes hidden.');
+
+root.remove();menu.open=true;outside.click();assert.equal(menu.open,true,'Disconnected global listeners must be removed');
+document.body.append(root);menu.open=true;outside.click();assert.equal(menu.open,false,'Reconnected native disclosure must work');
+let focuses=0;const nativeFocus=summary.focus.bind(summary);summary.focus=(...args)=>{focuses++;return nativeFocus(...args);};
+menu.open=true;link.focus();link.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));assert.equal(focuses,1,'Reconnect must install exactly one keyboard listener');
+console.log('PASS header lifecycle: section teardown releases document listeners and reconnect owns a single keyboard binding.');
+root.remove();dom.window.close();

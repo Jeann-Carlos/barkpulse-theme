@@ -1,0 +1,164 @@
+{%- comment -%}
+  Merchandising row. Scrolls as a snapping rail on mobile so a phone shows
+  product cards at a readable size instead of four postage stamps.
+  Falls back to an honest empty state while the store has no products —
+  not fabricated demo products with invented ratings and hotlinked stock
+  photos, which is what used to render here.
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+  comment
+    Same rule as category-tiles: a `collection` setting is already a Collection
+    object, never a handle to index with.
+  endcomment
+  assign coll = s.collection
+  if coll == blank or coll.products_count == 0
+    assign coll = collections.all
+  endif
+  assign has_available_products = false
+  for candidate in coll.products
+    if candidate.available
+      assign has_available_products = true
+      break
+    endif
+  endfor
+-%}
+
+<section class="rt-sec{% if s.tint %} rt-sec--tint{% endif %}">
+  <div class="rt-wrap">
+    <div class="rt-sechead">
+      <div class="rt-sechead__text">
+        <h2 class="rt-h2" id="FeaturedHeading-{{ section.id }}">{{ s.heading | default: 'Browse the catalogue' }}</h2>
+        {%- if s.subheading != blank -%}<p>{{ s.subheading }}</p>{%- endif -%}
+      </div>
+      {%- if s.show_view_all and has_available_products -%}
+        <a href="{{ coll.url | default: routes.all_products_collection_url }}?filter.v.availability=1" class="rt-textlink">
+          See all {% render 'rt-icon', icon: 'arrow-right' %}
+        </a>
+      {%- endif -%}
+    </div>
+
+    {%- if has_available_products -%}
+      <petpulse-product-rail class="pp-product-rail" role="region" aria-labelledby="FeaturedHeading-{{ section.id }}">
+      <div class="rt-grid rt-grid--rail" id="FeaturedProducts-{{ section.id }}" data-product-rail-track aria-describedby="FeaturedHelp-{{ section.id }}">
+        {%- liquid
+          assign shown = 0
+          assign rendered_handles = ''
+          assign curated_handles = ''
+          if s.featured_product_1 != blank
+            assign curated_handles = curated_handles | append: s.featured_product_1.handle | append: '|'
+          endif
+          if s.featured_product_2 != blank
+            assign curated_handles = curated_handles | append: s.featured_product_2.handle | append: '|'
+          endif
+          if s.featured_product_3 != blank
+            assign curated_handles = curated_handles | append: s.featured_product_3.handle | append: '|'
+          endif
+          if s.featured_product_4 != blank
+            assign curated_handles = curated_handles | append: s.featured_product_4.handle | append: '|'
+          endif
+          assign curated_products = curated_handles | split: '|'
+          assign balance_species = true
+          if s.balance_species == false
+            assign balance_species = false
+          endif
+          assign cat_target = s.product_limit | divided_by: 2
+        -%}
+
+        {%- if curated_handles != blank -%}
+          {%- for curated_handle in curated_products -%}
+            {%- assign product = all_products[curated_handle] -%}
+            {%- if product != blank and product.available and shown < s.product_limit -%}
+              {% render 'rt-product-card', product: product %}
+              {%- assign rendered_handles = rendered_handles | append: '|' | append: product.handle | append: '|' -%}
+              {%- assign shown = shown | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- elsif balance_species -%}
+          {%- comment -%}
+            Mixed-pet shelves should not inherit whichever species happens to
+            sort first in Shopify. Reserve half the row for explicitly tagged
+            cat products, then fill the other half from the broader dog/general
+            catalogue. A final pass below fills any shortfall without duplicates.
+          {%- endcomment -%}
+          {%- for product in coll.products -%}
+            {%- if product.available and product.tags contains 'species-cat' and shown < cat_target -%}
+              {% render 'rt-product-card', product: product %}
+              {%- assign rendered_handles = rendered_handles | append: '|' | append: product.handle | append: '|' -%}
+              {%- assign shown = shown | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+
+          {%- for product in coll.products -%}
+            {%- assign product_token = '|' | append: product.handle | append: '|' -%}
+            {%- unless product.tags contains 'species-cat' or rendered_handles contains product_token -%}
+              {%- if product.available and shown < s.product_limit -%}
+                {% render 'rt-product-card', product: product %}
+                {%- assign rendered_handles = rendered_handles | append: product_token -%}
+                {%- assign shown = shown | plus: 1 -%}
+              {%- endif -%}
+            {%- endunless -%}
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- for product in coll.products -%}
+          {%- assign product_token = '|' | append: product.handle | append: '|' -%}
+          {%- unless rendered_handles contains product_token -%}
+            {%- if product.available and shown < s.product_limit -%}
+              {% render 'rt-product-card', product: product %}
+              {%- assign rendered_handles = rendered_handles | append: product_token -%}
+              {%- assign shown = shown | plus: 1 -%}
+            {%- endif -%}
+          {%- endunless -%}
+        {%- endfor -%}
+      </div>
+      <p class="visually-hidden" id="FeaturedHelp-{{ section.id }}">When this shelf scrolls, focus it and use the left and right arrow keys to explore products. Home and End move to the first and last products.</p>
+      <div class="pp-product-rail__controls" data-product-rail-controls hidden>
+        <span class="pp-product-rail__position" data-product-rail-position role="status" aria-live="polite" aria-atomic="true"></span>
+        <button type="button" class="pp-product-rail__button" data-product-rail-previous aria-controls="FeaturedProducts-{{ section.id }}" aria-label="Previous products in {{ s.heading | default: 'this shelf' | escape }}">
+          {% render 'rt-icon', icon: 'chevron-left' %}
+        </button>
+        <button type="button" class="pp-product-rail__button" data-product-rail-next aria-controls="FeaturedProducts-{{ section.id }}" aria-label="Next products in {{ s.heading | default: 'this shelf' | escape }}">
+          {% render 'rt-icon', icon: 'chevron-right' %}
+        </button>
+      </div>
+      </petpulse-product-rail>
+    {%- else -%}
+      <div class="rt-empty">
+        {% render 'rt-icon', icon: 'package' %}
+        <h2>No products available for {{ localization.country.name }}</h2>
+        <p>Availability follows the delivery country shown in the footer. If you need another destination, browse the catalogue or contact us about a specific item.</p>
+        <div class="rt-empty__actions">
+          <a class="rt-btn rt-btn--primary" href="{{ routes.collections_url }}">Browse categories</a>
+          {%- if pages['contact'] != blank -%}
+            <a class="rt-btn rt-btn--outline" href="{{ pages['contact'].url }}">Contact us</a>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product row",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Browse the catalogue" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Products from across the catalogue, shown only when Shopify reports them available to order." },
+    { "type": "collection", "id": "collection", "label": "Collection", "info": "Leave empty to show every product." },
+    { "type": "range", "id": "product_limit", "label": "Products to show", "min": 4, "max": 24, "step": 2, "default": 8 },
+    { "type": "header", "content": "Curated products" },
+    { "type": "paragraph", "content": "Choose up to four products to control the shelf order. Empty or unavailable slots are filled automatically from the collection." },
+    { "type": "product", "id": "featured_product_1", "label": "Product 1" },
+    { "type": "product", "id": "featured_product_2", "label": "Product 2" },
+    { "type": "product", "id": "featured_product_3", "label": "Product 3" },
+    { "type": "product", "id": "featured_product_4", "label": "Product 4" },
+    { "type": "checkbox", "id": "balance_species", "label": "Balance cat and dog products", "info": "When both are available, reserves half the row for cat products and half for dog or general-pet products.", "default": true },
+    { "type": "checkbox", "id": "show_view_all", "label": "Show \"See all\" link", "default": true },
+    { "type": "checkbox", "id": "tint", "label": "Tinted background", "default": false }
+  ],
+  "presets": [{ "name": "Product row" }]
+}
+{% endschema %}

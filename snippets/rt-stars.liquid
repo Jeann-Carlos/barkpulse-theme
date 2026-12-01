@@ -1,0 +1,42 @@
+{%- comment -%}
+  Drawn star rating with fractional fill.
+  Usage: {% render 'rt-stars', rating: 4.7, count: 214 %}
+         {% render 'rt-stars', rating: 4.7, size: 'lg', label_only: true %}
+
+  Two identical rows of SVG stars; the filled row is clipped to the rating
+  percentage. No ★ glyphs — the character renders differently on every
+  platform and cannot show a partial star.
+{%- endcomment -%}
+
+{%- liquid
+  assign r = rating | default: 0 | times: 1.0
+  if r > 5
+    assign r = 5
+  endif
+  if r < 0
+    assign r = 0
+  endif
+  assign pct = r | times: 20.0
+  assign size_class = ''
+  if size == 'lg'
+    assign size_class = ' rt-stars--lg'
+  endif
+-%}
+
+<span class="rt-rating">
+  <span class="rt-stars{{ size_class }}" role="img" aria-label="Rated {{ r }} out of 5{% if count %} from {{ count }} reviews{% endif %}">
+    <span class="rt-stars__track" aria-hidden="true">
+      {%- for i in (1..5) -%}{% render 'rt-icon', icon: 'star' %}{%- endfor -%}
+    </span>
+    <span class="rt-stars__fill" aria-hidden="true" style="width: {{ pct }}%;">
+      {%- for i in (1..5) -%}{% render 'rt-icon', icon: 'star' %}{%- endfor -%}
+    </span>
+  </span>
+
+  {%- unless label_only -%}
+    <span class="rt-rating__val rt-num" aria-hidden="true">{{ r | round: 1 }}</span>
+    {%- if count -%}
+      <span aria-hidden="true">({{ count }})</span>
+    {%- endif -%}
+  {%- endunless -%}
+</span>

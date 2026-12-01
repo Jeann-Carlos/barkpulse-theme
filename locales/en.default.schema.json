@@ -1,0 +1,23 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "header": { "name": "Header" },
+    "hero": { "name": "Hero" },
+    "trust": { "name": "Proof strip" },
+    "categories": { "name": "Category navigation" },
+    "products": { "name": "Product row" },
+    "offers": { "name": "Offers" },
+    "social_proof": { "name": "Social proof" },
+    "commitments": { "name": "Commitments" },
+    "newsletter": { "name": "Newsletter" },
+    "footer": { "name": "Footer" }
+  }
+}

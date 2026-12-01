@@ -1,0 +1,34 @@
+{%- comment -%}
+  Saved-items drawer. Handles live in localStorage and are re-fetched from
+  /products/<handle>.js so prices and availability stay current.
+{%- endcomment -%}
+
+<div class="rt-drawer rt-wishlist-drawer" id="RtWishlistDrawer" role="dialog" aria-modal="true" aria-labelledby="RtWishlistTitle" aria-hidden="true"
+     data-money-format="{{ shop.money_format | escape }}">
+  <div class="rt-drawer__scrim" data-overlay-close></div>
+
+  <div class="rt-drawer__panel">
+    <div class="rt-drawer__head">
+      <h2 class="rt-h3" id="RtWishlistTitle">Saved items</h2>
+      <button type="button" class="rt-drawer__close" data-overlay-close aria-label="Close saved items" data-autofocus>
+        {% render 'rt-icon', icon: 'close' %}
+      </button>
+    </div>
+
+    <div class="rt-drawer__body" data-wishlist-body>
+      <p class="rt-wishlist__status" data-wishlist-status role="status">Loading saved items…</p>
+      <button type="button" class="rt-btn rt-btn--outline rt-btn--sm rt-wishlist__retry" data-wishlist-retry hidden>Retry loading saved items</button>
+
+      <div class="rt-empty rt-wishlist__empty" data-wishlist-empty hidden>
+        {% render 'rt-icon', icon: 'heart' %}
+        <h3 class="rt-h3">Nothing saved yet</h3>
+        <p>Use the heart on any product to keep it here and compare it later.</p>
+        <div class="rt-empty__actions">
+          <a class="rt-btn rt-btn--primary" href="{{ routes.collections_url }}">Browse categories</a>
+        </div>
+      </div>
+
+      <ul class="rt-wishlist__list" data-wishlist-list></ul>
+    </div>
+  </div>
+</div>

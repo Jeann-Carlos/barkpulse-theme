@@ -1,0 +1,62 @@
+<aside class="rt-facets" id="CollectionFacets{% if suffix != blank %}-{{ suffix }}{% endif %}">
+  {% render 'rt-category-browser', collection: collection %}
+  <div class="rt-facets__heading">
+    <span>
+      <strong>Refine this collection</strong>
+      <small>Changes apply instantly</small>
+    </span>
+    <button type="button" class="rt-btn rt-btn--outline rt-btn--sm rt-facets__done" data-facet-close>Done</button>
+  </div>
+  {%- if collection.filters.size > 0 -%}
+    <form id="FacetForm{% if suffix != blank %}-{{ suffix }}{% endif %}" method="get">
+      {%- if sort_by != blank -%}<input type="hidden" name="sort_by" value="{{ sort_by }}">{%- endif -%}
+
+      {%- for filter in collection.filters -%}
+        <details class="rt-facet" {% if filter.active_values.size > 0 or forloop.first or filter.type == 'price_range' and filter.min_value.value != nil or filter.type == 'price_range' and filter.max_value.value != nil %}open{% endif %}>
+          <summary>
+            {{ filter.label }}
+            {% render 'rt-icon', icon: 'chevron-down' %}
+          </summary>
+
+          {%- case filter.type -%}
+            {%- when 'list' -%}
+              <div class="rt-facet__list">
+                {%- for value in filter.values -%}
+                  <label class="rt-facet__opt">
+                    <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}"
+                           {% if value.active %}checked{% endif %}
+                           {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                           onchange="this.form.submit()">
+                    <span>{{ value.label }}</span>
+                    <span class="rt-num">{{ value.count }}</span>
+                  </label>
+                {%- endfor -%}
+              </div>
+
+            {%- when 'price_range' -%}
+              <div class="rt-facet__list">
+                <div class="rt-price-filter">
+                  <label class="visually-hidden" for="PriceMin{% if suffix != blank %}-{{ suffix }}{% endif %}">Minimum price</label>
+                  <input class="rt-select" id="PriceMin{% if suffix != blank %}-{{ suffix }}{% endif %}" type="number" inputmode="numeric" style="padding:0 0.75rem;"
+                         name="{{ filter.min_value.param_name }}"
+                         value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}"
+                         placeholder="Min" min="0" max="{{ filter.range_max | divided_by: 100 }}">
+                  <label class="visually-hidden" for="PriceMax{% if suffix != blank %}-{{ suffix }}{% endif %}">Maximum price</label>
+                  <input class="rt-select" id="PriceMax{% if suffix != blank %}-{{ suffix }}{% endif %}" type="number" inputmode="numeric" style="padding:0 0.75rem;"
+                         name="{{ filter.max_value.param_name }}"
+                         value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}"
+                         placeholder="Max" min="0" max="{{ filter.range_max | divided_by: 100 }}">
+                </div>
+                <button type="submit" class="rt-btn rt-btn--outline rt-btn--sm" style="margin-top:0.6rem;">Apply price</button>
+              </div>
+          {%- endcase -%}
+        </details>
+      {%- endfor -%}
+    </form>
+  {%- else -%}
+    <p class="rt-colhead__count">
+      Filters appear here once you add filters in
+      <span class="rt-lbl">Search &amp; Discovery</span> in your Shopify admin.
+    </p>
+  {%- endif -%}
+</aside>

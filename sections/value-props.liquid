@@ -1,0 +1,67 @@
+{%- comment -%}
+  Operational commitments.
+  Deliberately not a card grid — these are page furniture, not content, and
+  four identical bordered boxes would read as the store's main structure.
+  A ruled band states them and gets out of the way.
+{%- endcomment -%}
+
+{%- assign s = section.settings -%}
+
+<section class="rt-sec rt-sec--tight{% if s.tint %} rt-sec--tint{% endif %}">
+  <div class="rt-wrap">
+    <div class="rt-values">
+      {%- for block in section.blocks -%}
+        <div class="rt-value" {{ block.shopify_attributes }}>
+          <span class="rt-value__icon">{% render 'rt-icon', icon: block.settings.icon %}</span>
+          <div>
+            <h3>{{ block.settings.title }}</h3>
+            <p>{{ block.settings.text }}</p>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Commitments",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "checkbox", "id": "tint", "label": "Tinted background", "default": false }
+  ],
+  "blocks": [
+    {
+      "type": "prop",
+      "name": "Commitment",
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "default": "truck", "options": [
+          { "value": "truck", "label": "Delivery" },
+          { "value": "refresh", "label": "Returns" },
+          { "value": "shield-check", "label": "Guarantee" },
+          { "value": "headset", "label": "Support" },
+          { "value": "stethoscope", "label": "Vet" },
+          { "value": "leaf", "label": "Materials" },
+          { "value": "lock", "label": "Secure" },
+          { "value": "award", "label": "Award" },
+          { "value": "grid", "label": "Categories" },
+          { "value": "tag", "label": "Product options" }
+        ]},
+        { "type": "text", "id": "title", "label": "Title", "default": "Secure Shopify checkout" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Payment and checkout are handled through Shopify." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Commitments",
+      "blocks": [
+        { "type": "prop", "settings": { "icon": "grid", "title": "One category per product", "text": "Every item is assigned to one practical Pet Pulse category." } },
+        { "type": "prop", "settings": { "icon": "lock", "title": "Secure Shopify checkout", "text": "Payment and checkout are handled through Shopify." } },
+        { "type": "prop", "settings": { "icon": "tag", "title": "Options shown up front", "text": "Available options and prices appear on each product page." } },
+        { "type": "prop", "settings": { "icon": "headset", "title": "Questions before ordering?", "text": "Use the contact page if a product detail needs clarification." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

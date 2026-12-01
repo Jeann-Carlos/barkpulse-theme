@@ -1,0 +1,245 @@
+{%- comment -%}
+  Cart page. `templates/cart.json` referenced `main-cart` and no such section
+  existed, so the page rendered empty. Checkout is the only primary action;
+  everything else on the page is quiet by comparison.
+{%- endcomment -%}
+
+<div class="rt-wrap">
+  <petpulse-cart-page class="rt-cart-page" data-cart-section="{{ section.id }}" data-cart-url="{{ routes.cart_url }}">
+  <p class="rt-cartpage__status" data-cart-page-status role="status" aria-live="polite"></p>
+  <p data-cart-page-recovery hidden><a class="rt-textlink" href="{{ routes.cart_url }}">Reload cart {% render 'rt-icon', icon: 'refresh' %}</a></p>
+  <section class="rt-sec" data-cart-page-content>
+    <div class="rt-sechead">
+      <div class="rt-sechead__text">
+        <h1 class="rt-h1" tabindex="-1">Your cart</h1>
+        {%- if cart.item_count > 0 -%}
+          <p class="rt-num" data-cart-page-count>{{ cart.item_count }} item{{ cart.item_count | pluralize: '', 's' }}</p>
+          <p class="rt-cartpage__review">Check each product’s option and quantity before checkout.</p>
+        {%- endif -%}
+      </div>
+      <a href="{{ routes.collections_url }}" class="rt-textlink">
+        Continue shopping {% render 'rt-icon', icon: 'arrow-right' %}
+      </a>
+    </div>
+
+    {%- if cart.item_count > 0 -%}
+      <form action="{{ routes.cart_url }}" method="post" novalidate class="rt-cartpage">
+        <div>
+          <div class="rt-lineitems">
+            {%- for item in cart.items -%}
+              {%- assign item_display_title = item.product.metafields.custom.display_title | default: item.product.title -%}
+              <div class="rt-line" data-line="{{ forloop.index }}" data-line-key="{{ item.key | escape }}" data-line-quantity="{{ item.quantity }}">
+                <a class="rt-line__media" href="{{ item.url }}">
+                  {%- if item.image -%}
+                    {{ item.image | image_url: width: 200 | image_tag: loading: 'lazy', alt: item_display_title }}
+                  {%- endif -%}
+                </a>
+
+                <div>
+                  <h2 class="rt-line__title"><a href="{{ item.url }}">{{ item_display_title }}</a></h2>
+                  {%- if item.options_with_values.size > 0 or item.selling_plan_allocation -%}
+                    <p class="rt-line__opts">
+                      {%- assign rendered_option_count = 0 -%}
+                      {%- for option in item.options_with_values -%}
+                        {%- assign option_label = option.name | capitalize -%}
+                        {%- assign option_name_down = option.name | downcase -%}
+                        {%- assign option_value_key = option.value | downcase | remove: ' ' | remove: '-' -%}
+                        {%- if option_name_down == 'title' and option_value_key == 'defaulttitle' -%}
+                          {%- continue -%}
+                        {%- endif -%}
+                        {%- if option_name_down == 'specifications' or option_name_down == 'specification' -%}
+                          {%- assign option_label = 'Pack option' -%}
+                        {%- elsif option_name_down == 'quantity' -%}
+                          {%- assign option_label = 'Pack quantity' -%}
+                        {%- elsif option_name_down == 'style' -%}
+                          {%- assign recognized_colors = 'black,white,red,blue,green,pink,purple,yellow,orange,brown,grey,gray,beige,navy,teal,gold,silver,khaki,rose,coffee,mint' | split: ',' -%}
+                          {%- assign option_value_down = option.value | downcase | strip -%}
+                          {%- if recognized_colors contains option_value_down -%}{%- assign option_label = 'Color' -%}{%- endif -%}
+                        {%- endif -%}
+                        {%- if rendered_option_count > 0 %} &middot; {% endif -%}
+                        {{ option_label }}: {{ option.value }}
+                        {%- assign rendered_option_count = rendered_option_count | plus: 1 -%}
+                      {%- endfor -%}
+                      {%- if item.selling_plan_allocation -%}
+                        {% if rendered_option_count > 0 %} &middot; {% endif %}
+                        <span class="rt-review__verified">{% render 'rt-icon', icon: 'refresh' %} {{ item.selling_plan_allocation.selling_plan.name }}</span>
+                      {%- endif -%}
+                    </p>
+                  {%- endif -%}
+
+                  {%- capture visible_properties -%}
+                    {%- for property in item.properties -%}
+                      {%- assign property_first_character = property.first | slice: 0, 1 -%}
+                      {%- if property_first_character != '_' and property.last != blank -%}
+                        <li><strong>{{ property.first | escape }}:</strong> {{ property.last | escape }}</li>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endcapture -%}
+                  {%- if visible_properties != blank -%}
+                    <ul class="rt-line__properties" aria-label="Product details">{{ visible_properties }}</ul>
+                  {%- endif -%}
+
+                  <div class="rt-line__controls">
+                    <div class="rt-qty">
+                      <button type="button" data-line-step="-1" aria-label="Decrease quantity of {{ item_display_title }}">{% render 'rt-icon', icon: 'minus' %}</button>
+                      <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" name="updates[]" value="{{ item.quantity }}" data-line-qty
+                             aria-label="Quantity of {{ item_display_title }}">
+                      <button type="button" data-line-step="1" aria-label="Increase quantity of {{ item_display_title }}">{% render 'rt-icon', icon: 'plus' %}</button>
+                    </div>
+                    <button type="button" class="rt-line__remove" data-line-remove>Remove</button>
+                  </div>
+
+                  {%- if item.line_level_discount_allocations.size > 0 -%}
+                    {%- for discount in item.line_level_discount_allocations -%}
+                      <p class="rt-card__sub" data-cart-line-discount style="margin-top:0.5rem;">
+                        {% render 'rt-icon', icon: 'tag' %} {{ discount.discount_application.title }} (&minus;{{ discount.amount | money }})
+                      </p>
+                    {%- endfor -%}
+                  {%- endif -%}
+                </div>
+
+                <div class="rt-line__total rt-num">
+                  <span data-line-total>{{ item.final_line_price | money }}</span>
+                  <span class="rt-line__unit" data-line-unit{% if item.quantity == 1 %} hidden{% endif %}>{{ item.final_price | money }} each</span>
+                </div>
+              </div>
+            {%- endfor -%}
+          </div>
+
+          <noscript>
+            <button type="submit" name="update" class="rt-btn rt-btn--outline" style="margin-top:1.25rem;">Update quantities</button>
+          </noscript>
+        </div>
+
+        <aside class="rt-summary" data-cart-page-summary>
+          <h2 class="rt-summary__title">Order summary</h2>
+          <div class="rt-summary__row">
+            <span>Subtotal</span>
+            <span class="rt-num" data-cart-subtotal>{{ cart.total_price | money }}</span>
+          </div>
+
+          {%- if cart.cart_level_discount_applications.size > 0 -%}
+            {%- for discount in cart.cart_level_discount_applications -%}
+              <div class="rt-summary__row" data-cart-discount style="color:var(--bp-pine);">
+                <span>{{ discount.title }}</span>
+                <span class="rt-num">&minus;{{ discount.total_allocated_amount | money }}</span>
+              </div>
+            {%- endfor -%}
+          {%- endif -%}
+
+          <div class="rt-summary__row">
+            <span>Delivery</span>
+            <span>Calculated at checkout</span>
+          </div>
+
+          <div class="rt-summary__row rt-summary__row--total">
+            <span>Total</span>
+            <span class="rt-num" data-cart-total>{{ cart.total_price | money }}</span>
+          </div>
+
+          <p class="rt-summary__note">Taxes and delivery are calculated at checkout.</p>
+
+          <div data-cart-page-extras>
+          <details class="rt-cartextra" data-cart-extras data-cart-url="{{ routes.cart_url }}" data-cart-update-url="{{ routes.cart_update_url }}">
+            <summary>
+              <span>Have a discount code?</span>
+              {% render 'rt-icon', icon: 'chevron-right' %}
+            </summary>
+            <div class="rt-cartextra__body">
+              <div class="rt-cartextra__row">
+                <div class="rt-field">
+                  <label class="visually-hidden" for="CartDiscountCode">Discount code</label>
+                  <input type="text" id="CartDiscountCode" autocomplete="off" placeholder="Enter code" data-discount-input>
+                </div>
+                <button type="button" class="rt-btn rt-btn--outline" data-discount-apply>Apply</button>
+              </div>
+              <p class="rt-cartextra__note">Valid codes appear in your summary. Some offers are checked at checkout.</p>
+              <p class="rt-cartextra__note" data-discount-status role="status" aria-live="polite"></p>
+            </div>
+          </details>
+
+          <details class="rt-cartextra">
+            <summary>
+              <span>Add an order note</span>
+              {% render 'rt-icon', icon: 'chevron-right' %}
+            </summary>
+            <div class="rt-cartextra__body">
+              <div class="rt-field">
+                <label class="visually-hidden" for="CartNote">Order note</label>
+                <textarea id="CartNote" name="note" rows="3" placeholder="Delivery details or anything we should know">{{ cart.note | escape }}</textarea>
+              </div>
+              <p class="rt-cartextra__note">Saved with your order when you continue to checkout.</p>
+              <p class="rt-cartextra__note" data-note-status role="status" aria-live="polite"></p>
+              <button type="button" class="rt-btn rt-btn--outline" data-note-retry hidden>Save note</button>
+            </div>
+          </details>
+
+          </div>
+          <button type="submit" name="checkout" class="rt-btn rt-btn--primary rt-btn--lg rt-btn--block" data-cart-page-checkout>
+            {% render 'rt-icon', icon: 'lock' %} Checkout
+          </button>
+
+          {%- if additional_checkout_buttons -%}
+            <div data-cart-page-accelerated>{{ content_for_additional_checkout_buttons }}</div>
+          {%- endif -%}
+
+          <p class="rt-summary__note" style="display:flex;align-items:center;gap:0.4rem;">
+            {% render 'rt-icon', icon: 'lock' %} Secure checkout powered by Shopify.
+          </p>
+        </aside>
+      </form>
+
+      <cart-match-rail class="rt-cartmatch" hidden data-cart-match data-money-format="{{ shop.money_format | escape }}">
+        <div class="rt-sechead">
+          <div class="rt-sechead__text">
+            <h2 class="rt-h2" id="CartMatchesHeading-{{ section.id }}" data-cart-match-heading>More options for the same situation</h2>
+            <p data-cart-match-sub hidden></p>
+          </div>
+          <a class="rt-textlink" data-cart-match-all href="#" hidden>
+            <span data-cart-match-all-label>Browse all matches</span> {% render 'rt-icon', icon: 'arrow-right' %}
+          </a>
+        </div>
+        <petpulse-product-rail class="pp-product-rail" role="region" aria-labelledby="CartMatchesHeading-{{ section.id }}">
+          <div class="rt-grid rt-grid--rail" id="CartMatchesProducts-{{ section.id }}" style="--cols: 4;" data-cart-match-grid data-product-rail-track aria-describedby="CartMatchesHelp-{{ section.id }}"></div>
+          <p class="visually-hidden" id="CartMatchesHelp-{{ section.id }}">When this shelf scrolls, focus it and use left and right arrow keys. Home and End move to the first and last products.</p>
+          <div class="pp-product-rail__controls" data-product-rail-controls hidden>
+            <span class="pp-product-rail__position rt-num" data-product-rail-position role="status" aria-live="polite" aria-atomic="true"></span>
+              <button type="button" class="pp-product-rail__button" data-product-rail-previous aria-label="Previous cart alternatives" aria-controls="CartMatchesProducts-{{ section.id }}">{% render 'rt-icon', icon: 'chevron-left' %}</button>
+              <button type="button" class="pp-product-rail__button" data-product-rail-next aria-label="Next cart alternatives" aria-controls="CartMatchesProducts-{{ section.id }}">{% render 'rt-icon', icon: 'chevron-right' %}</button>
+          </div>
+        </petpulse-product-rail>
+        <p class="rt-cartpage__status" data-cart-match-status role="status" aria-live="polite"></p>
+        <button type="button" class="rt-btn rt-btn--outline rt-shelf__retry" data-cart-match-retry hidden>Try again</button>
+      </cart-match-rail>
+
+    {%- else -%}
+      <div class="rt-empty">
+        {% render 'rt-icon', icon: 'cart' %}
+        <h2 class="rt-h3">Your cart is empty</h2>
+        <p>Start with your pet, browse the catalogue, or build a setup around the situations you need help with.</p>
+        <div class="rt-empty__actions">
+          <a class="rt-btn rt-btn--primary" href="{{ routes.collections_url }}">Browse all categories</a>
+          <a class="rt-btn rt-btn--outline" href="{{ routes.root_url }}#scenario-builder">Build a complete setup</a>
+        </div>
+        <div class="rt-empty__recovery">
+          <div>
+            <strong>Shop by pet</strong>
+            <span>
+              <a href="{{ routes.search_url }}?q=-tag%3Aspecies-cat%20AND%20-tag%3Aspecies-bird&amp;type=product&amp;options%5Bunavailable_products%5D=hide">Dogs</a>
+              <a href="{{ routes.search_url }}?q=tag%3Aspecies-cat&amp;type=product&amp;options%5Bunavailable_products%5D=hide">Cats</a>
+              <a href="{{ collections['birds'].url | default: '/collections/birds' }}">Birds</a>
+            </span>
+          </div>
+        </div>
+      </div>
+    {%- endif -%}
+  </section>
+  </petpulse-cart-page>
+</div>
+
+{% schema %}
+{
+  "name": "Cart",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,98 @@
+{%- comment -%}
+  Account login. Two stacked forms in one narrow card: sign-in, and a
+  recover-password panel toggled by JS/no-JS-safe target links (#recover).
+{%- endcomment -%}
+
+<div class="rt-wrap">
+  <div class="rt-account-auth">
+    <header class="rt-colhead rt-colhead--center">
+      <h1 class="rt-h1">Sign in</h1>
+      <p class="rt-colhead__desc">Sign in to view your orders and saved addresses.</p>
+    </header>
+
+    <div class="rt-authcard" id="Login">
+      {%- form 'customer_login' -%}
+        {%- if form.errors -%}
+          <p class="rt-form__err" role="alert">Incorrect email or password.</p>
+        {%- endif -%}
+
+        <div class="rt-field">
+          <label for="CustomerEmail">Email</label>
+          <input type="email" id="CustomerEmail" name="customer[email]" autocomplete="email" autocorrect="off" autocapitalize="off" required>
+        </div>
+
+        <div class="rt-field">
+          <label for="CustomerPassword">Password</label>
+          <input type="password" id="CustomerPassword" name="customer[password]" autocomplete="current-password" required>
+        </div>
+
+        <button type="submit" class="rt-btn rt-btn--primary rt-btn--block rt-btn--lg">Sign in</button>
+
+        <a href="#recover" class="rt-authcard__toggle" data-recover-toggle>Forgot your password?</a>
+      {%- endform -%}
+    </div>
+
+    <div class="rt-authcard rt-authcard--recover" id="recover" data-recover-panel hidden>
+      {%- form 'recover_customer_password' -%}
+        {%- if form.posted_successfully? -%}
+          <p class="rt-form__ok">
+            {% render 'rt-icon', icon: 'check-circle' %}
+            If that email has an account, a reset link is on its way.
+          </p>
+        {%- else -%}
+          {%- if form.errors -%}
+            <p class="rt-form__err" role="alert">
+              {{ form.errors.messages.form }}
+            </p>
+          {%- endif -%}
+          <h2 class="rt-h3">Reset your password</h2>
+          <div class="rt-field">
+            <label for="RecoverEmail">Email</label>
+            <input type="email" id="RecoverEmail" name="email" autocomplete="email" required>
+          </div>
+          <button type="submit" class="rt-btn rt-btn--dark rt-btn--block">Send reset link</button>
+          <a href="#Login" class="rt-authcard__toggle" data-recover-toggle>Back to sign in</a>
+        {%- endif -%}
+      {%- endform -%}
+    </div>
+
+    {%- if shop.checkout.guest_login -%}
+      <div class="rt-authcard rt-authcard--guest">
+        {%- form 'guest_login' -%}
+          <p class="rt-authcard__guest-copy">Or check an order without an account.</p>
+          <button type="submit" class="rt-btn rt-btn--sm">Guest order lookup</button>
+        {%- endform -%}
+      </div>
+    {%- endif -%}
+
+    {%- if shop.customer_accounts_optional or shop.customer_accounts_enabled -%}
+      <p class="rt-authcard__foot">New here? <a href="{{ routes.account_register_url }}">Create an account</a></p>
+    {%- endif -%}
+  </div>
+</div>
+
+<script>
+  (function () {
+    var toggles = document.querySelectorAll('[data-recover-toggle]');
+    var recover = document.querySelector('[data-recover-panel]');
+    var login = document.getElementById('Login');
+    if (!recover || !login) return;
+    toggles.forEach(function (link) {
+      link.addEventListener('click', function () {
+        var toRecover = link.hash === '#recover';
+        recover.hidden = !toRecover;
+        login.hidden = toRecover;
+      });
+    });
+    if (window.location.hash === '#recover') {
+      recover.hidden = false;
+      login.hidden = true;
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Login"
+}
+{% endschema %}

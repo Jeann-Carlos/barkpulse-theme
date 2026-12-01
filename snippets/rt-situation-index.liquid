@@ -1,0 +1,60 @@
+{%- comment -%}
+  Human-readable index of the full situation library. Every entry opens the
+  catalogue search with that situation recognized (search-intent.js). The data
+  lives in snippets/rt-situations-raw.liquid (mirrors templates/index.json).
+{%- endcomment -%}
+
+{%- liquid
+  assign groups_data = 'walks|Walks & outings||meals|Mealtimes||play|Play & enrichment||rest|Rest & sleep||grooming|Grooming & coats||wellness|Everyday wellness||cleanup|Cleanup||travel|Travel||style|Style & weather'
+  assign group_list = groups_data | split: '||'
+-%}
+{%- capture situations_data -%}{%- render 'rt-situations-raw' -%}{%- endcapture -%}
+{%- assign situations_data = situations_data | strip -%}
+{%- assign situations = situations_data | split: '||' -%}
+
+<section class="rt-situations" aria-labelledby="SituationIndexTitle">
+  <details class="rt-situations__fold">
+    <summary>
+      <span>
+        <h2 class="rt-h2" id="SituationIndexTitle">Browse every situation</h2>
+        <span class="rt-situations__lead">All {{ situations.size }} everyday moments in the library, grouped the way owners describe them. Each one opens the catalogue with that situation recognized.</span>
+      </span>
+      {% render 'rt-icon', icon: 'chevron-down' %}
+    </summary>
+
+    <div class="rt-situations__groups">
+      {%- for group_data in group_list -%}
+        {%- assign group = group_data | split: '|' -%}
+        {%- assign group_key = group[0] -%}
+        <div class="rt-situations__group">
+          <h3 class="rt-lbl">{{ group[1] }}</h3>
+          <ul role="list">
+            {%- for situation_data in situations -%}
+              {%- assign situation = situation_data | split: '|' -%}
+              {%- if situation[2] == group_key -%}
+                {%- assign situation_query = 'tag:' | append: situation[3] | url_encode -%}
+                <li>
+                  <a href="{{ routes.search_url }}?type=product&amp;options%5Bunavailable_products%5D=hide&amp;q={{ situation_query }}&amp;intent={{ situation[0] }}">
+                    {{- situation[1] -}}
+                  </a>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endfor -%}
+    </div>
+  </details>
+</section>
+
+<script>
+  (() => {
+    const fold = document.querySelector('.rt-situations__fold');
+    if (!fold) return;
+    const openFromHash = () => {
+      if (window.location.hash === '#SituationIndexTitle') fold.open = true;
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+  })();
+</script>

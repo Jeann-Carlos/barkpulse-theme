@@ -1,0 +1,4 @@
+{%- comment -%}Keep the standard specification rows aligned with the selected variant.{%- endcomment -%}
+<tr data-variant-spec="sku"{% if variant.sku == blank %} hidden{% endif %}><th>SKU</th><td>{{ variant.sku | escape }}</td></tr>
+<tr data-variant-spec="shipping_weight"{% unless variant.weight > 0 %} hidden{% endunless %}><th>Shipping weight</th><td>{% if variant.weight > 0 %}{{ variant.weight | weight_with_unit: variant.weight_unit }}{% endif %}</td></tr>
+<tr data-variant-spec="barcode"{% if variant.barcode == blank %} hidden{% endif %}><th>Barcode</th><td>{{ variant.barcode | escape }}</td></tr>

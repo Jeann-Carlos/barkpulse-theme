@@ -1,0 +1,267 @@
+{%- comment -%}
+  Collection page.
+  Real Shopify storefront filters and sorting replace the decorative tab row
+  that used to sit here. The toolbar sticks so the sort control is reachable
+  from anywhere in a long grid, and the facet rail collapses into a sheet on
+  small screens rather than pushing the products below the fold.
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+  assign collection_heading = collection.title | default: 'All pet products'
+  assign collection_pet_scope = 'all'
+  if collection.handle == 'all' or collection_heading == 'Products'
+    assign collection_heading = 'All pet products'
+  endif
+
+  if collection.handle contains 'bird'
+    assign collection_pet_scope = 'bird'
+  endif
+
+  assign collection_unavailable = false
+  if collection.products_count > 0
+    for filter in collection.filters
+      for value in filter.values
+        assign availability_value = value.value | append: ''
+        if value.param_name == 'filter.v.availability' and availability_value == '1' and value.count == 0
+          assign collection_unavailable = true
+        endif
+      endfor
+    endfor
+  endif
+
+  case collection.handle
+    when 'collars-leads-harnesses'
+      assign pet_scope_tag = 'bp-walk'
+      assign collection_heading = 'Collars, leashes & harnesses'
+    when 'apparel-style'
+      assign pet_scope_tag = 'bp-apparel'
+      assign collection_heading = 'Apparel & style'
+    when 'beds-comfort'
+      assign pet_scope_tag = 'bp-comfort'
+      assign collection_heading = 'Beds & comfort'
+    when 'bowls-feeding'
+      assign pet_scope_tag = 'bp-feeding'
+      assign collection_heading = 'Bowls & feeding'
+    when 'toys-play'
+      assign pet_scope_tag = 'bp-toys'
+      assign collection_heading = 'Toys & enrichment'
+    when 'grooming-care'
+      assign pet_scope_tag = 'bp-grooming'
+      assign collection_heading = 'Grooming & care'
+    when 'health-wellness'
+      assign pet_scope_tag = 'bp-health'
+      assign collection_heading = 'Health & wellness'
+    when 'carriers-travel'
+      assign pet_scope_tag = 'bp-travel'
+      assign collection_heading = 'Carriers & travel'
+    when 'waste-cleanup'
+      assign pet_scope_tag = 'bp-waste'
+      assign collection_heading = 'Waste & cleanup'
+    when 'birds'
+      assign collection_heading = 'Bird essentials'
+  endcase
+-%}
+
+<petpulse-catalog-controls class="rt-wrap">
+  <header class="rt-colhead">
+    <nav class="rt-crumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a>
+      {% render 'rt-icon', icon: 'chevron-right' %}
+      <span aria-current="page">{{ collection_heading }}</span>
+    </nav>
+
+    <div class="rt-colhead__main">
+      <div class="rt-colhead__copy">
+        <h1 class="rt-h1">{{ collection_heading }}</h1>
+
+        {%- if collection.handle == 'birds' -%}
+          <p class="rt-colhead__desc">Supplies for companion birds and outdoor visitors, from habitats and enrichment to feeders, birdhouses, and water stations.</p>
+        {%- elsif collection.description != blank -%}
+          <div class="rt-colhead__desc">{{ collection.description }}</div>
+        {%- elsif s.fallback_description != blank -%}
+          <p class="rt-colhead__desc">{{ s.fallback_description }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- if collection.all_products_count > 0 -%}
+        <div class="rt-colhead__inventory" aria-label="Collection inventory summary">
+          <strong class="rt-num">{{ collection.all_products_count }}</strong>
+          <span>products in this category</span>
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if linklists[s.subnav].links.size > 0 -%}
+      <div class="rt-subnav">
+        {%- for link in linklists[s.subnav].links -%}
+          <a href="{{ link.url }}" {% if link.active %}aria-current="page"{% endif %}>{{ link.title }}</a>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {% render 'rt-pet-scope', category_tag: pet_scope_tag, category_title: collection_heading, collection_url: collection.url, active_scope: collection_pet_scope %}
+  </header>
+
+  {%- if collection_unavailable -%}
+    <aside class="rt-availability-note" aria-label="Collection availability">
+      {% render 'rt-icon', icon: 'info' %}
+      <div>
+        <h2>No products in {{ collection_heading }} are available to order right now</h2>
+        <p>You can still compare the listings below. To shop items with an available option, browse the available pet catalogue.</p>
+      </div>
+      <a href="{{ collections['all'].url | default: '/collections/all' }}?filter.v.availability=1" class="rt-btn rt-btn--outline">Browse available products</a>
+    </aside>
+  {%- endif -%}
+
+  {%- if collection_unavailable == false or collection.handle == 'birds' -%}
+    {% render 'rt-collection-needs', collection: collection %}
+  {%- endif -%}
+
+  {%- paginate collection.products by s.per_page -%}
+    {%- assign active_count = 0 -%}
+    {%- for filter in collection.filters -%}
+      {%- assign active_count = active_count | plus: filter.active_values.size -%}
+      {%- if filter.type == 'price_range' -%}
+        {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+          {%- assign active_count = active_count | plus: 1 -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- assign shown_start = 0 -%}
+    {%- if collection.products.size > 0 -%}
+      {%- assign shown_start = paginate.current_offset | plus: 1 -%}
+    {%- endif -%}
+    {%- assign shown_end = paginate.current_offset | plus: collection.products.size -%}
+    <div class="rt-collection__layout">
+
+      {%- comment -%} ---------- Facets ---------- {%- endcomment -%}
+      {% render 'rt-collection-facets-panel', collection: collection, sort_by: sort_by %}
+
+      {%- comment -%} ---------- Grid ---------- {%- endcomment -%}
+      <div>
+        <div class="rt-toolbar">
+          <div class="rt-toolbar__left">
+            <button type="button" class="rt-btn rt-btn--outline rt-btn--sm" data-facet-toggle
+                    aria-controls="CollectionFacets" aria-expanded="false">
+              {% render 'rt-icon', icon: 'filter' %} <span data-facet-toggle-label>Filters</span>
+              {%- if active_count > 0 -%}<span class="rt-filter-count" aria-label="{{ active_count }} applied">{{ active_count }}</span>{%- endif -%}
+            </button>
+            <span class="rt-toolbar__count rt-num">
+              {%- if paginate.items > 0 -%}
+                <strong>Showing {{ shown_start }}–{{ shown_end }}</strong> of {{ paginate.items }} products
+              {%- else -%}
+                <strong>0</strong> products
+              {%- endif -%}
+            </span>
+          </div>
+
+          <div class="rt-toolbar__right">
+            <label class="rt-toolbar__sort-label" for="SortBy">Sort by</label>
+            <select id="SortBy" class="rt-select" style="min-height:44px;width:auto;" aria-label="Sort by"
+                    data-catalog-sort>
+              {%- for option in collection.sort_options -%}
+                <option value="{{ option.value }}" {% if option.value == sort_by %}selected{% endif %}>{{ option.name }}</option>
+              {%- endfor -%}
+            </select>
+          </div>
+        </div>
+
+        {%- if active_count > 0 -%}
+          <div class="rt-applied">
+            {%- for filter in collection.filters -%}
+              {%- if filter.type == 'price_range' -%}
+                {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+                  <a class="rt-applied__chip" href="{{ filter.url_to_remove }}">
+                    {%- if filter.min_value.value != nil and filter.max_value.value != nil -%}
+                      Price: {{ filter.min_value.value | money }}–{{ filter.max_value.value | money }}
+                    {%- elsif filter.min_value.value != nil -%}
+                      Price: from {{ filter.min_value.value | money }}
+                    {%- else -%}
+                      Price: up to {{ filter.max_value.value | money }}
+                    {%- endif -%}
+                    {% render 'rt-icon', icon: 'close' %}
+                  </a>
+                {%- endif -%}
+              {%- else -%}
+                {%- for value in filter.active_values -%}
+                  <a class="rt-applied__chip" href="{{ value.url_to_remove }}">
+                    {{ filter.label }}: {{ value.label }}
+                    {% render 'rt-icon', icon: 'close' %}
+                  </a>
+                {%- endfor -%}
+              {%- endif -%}
+            {%- endfor -%}
+            <a class="rt-applied__chip" href="{{ collection.url }}"><strong>Clear all</strong></a>
+          </div>
+        {%- endif -%}
+
+        {%- if collection.products.size > 0 -%}
+          <div class="rt-grid" style="--cols: {{ s.columns | default: 3 }};">
+            {%- for product in collection.products -%}
+              {% render 'rt-product-card', product: product %}
+            {%- endfor -%}
+          </div>
+
+          {%- if paginate.pages > 1 -%}
+            <nav class="rt-pager" aria-label="Pagination">
+              {%- if paginate.previous -%}
+                <a href="{{ paginate.previous.url }}" aria-label="Previous page">{% render 'rt-icon', icon: 'chevron-left' %}</a>
+              {%- endif -%}
+              <span class="rt-pager__status rt-num">Page {{ paginate.current_page }} of {{ paginate.pages }}</span>
+              <span class="rt-pager__pages">
+                {%- for part in paginate.parts -%}
+                  {%- if part.is_link -%}
+                    <a href="{{ part.url }}">{{ part.title }}</a>
+                  {%- else -%}
+                    <span {% if part.title == paginate.current_page %}aria-current="page"{% endif %}>{{ part.title }}</span>
+                  {%- endif -%}
+                {%- endfor -%}
+              </span>
+              {%- if paginate.next -%}
+                <a href="{{ paginate.next.url }}" aria-label="Next page">{% render 'rt-icon', icon: 'chevron-right' %}</a>
+              {%- endif -%}
+            </nav>
+          {%- endif -%}
+
+        {%- elsif active_count > 0 -%}
+          <div class="rt-empty">
+            {% render 'rt-icon', icon: 'filter' %}
+            <h2 class="rt-h3">Nothing matches those filters</h2>
+            <p>Try widening the price range or clearing one of the selected filters.</p>
+            <div class="rt-empty__actions">
+              <a class="rt-btn rt-btn--primary" href="{{ collection.url }}">Clear all filters</a>
+            </div>
+          </div>
+
+        {%- else -%}
+          <div class="rt-empty">
+            {% render 'rt-icon', icon: 'package' %}
+            <h2 class="rt-h3">Nothing staged in this collection yet</h2>
+            <p>Products assigned to <strong>{{ collection_heading }}</strong> will appear here. Other categories stay separate so the catalogue remains accurate.</p>
+            <div class="rt-empty__actions">
+              <a class="rt-btn rt-btn--primary" href="{{ routes.search_url }}?q=-tag%3Aspecies-bird&amp;type=product&amp;options%5Bunavailable_products%5D=hide">Browse available products</a>
+              <a class="rt-btn rt-btn--outline" href="{{ routes.root_url }}">Back home</a>
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endpaginate -%}
+
+  {% render 'rt-collection-guide', collection: collection %}
+  {% render 'rt-collection-faq', collection: collection %}
+</petpulse-catalog-controls>
+
+{% schema %}
+{
+  "name": "Collection",
+  "settings": [
+    { "type": "range", "id": "columns", "label": "Columns on desktop", "min": 2, "max": 5, "step": 1, "default": 3 },
+    { "type": "range", "id": "per_page", "label": "Products per page", "min": 8, "max": 48, "step": 4, "default": 24 },
+    { "type": "link_list", "id": "subnav", "label": "Sub-category links" },
+    { "type": "textarea", "id": "fallback_description", "label": "Description when the collection has none", "default": "Browse the products currently organized in this category. Open any item to review its available options, price, and product details." }
+  ]
+}
+{% endschema %}

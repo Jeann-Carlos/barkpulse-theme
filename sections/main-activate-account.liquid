@@ -1,0 +1,48 @@
+{%- comment -%}
+  Account activation — set a first password after an admin-created account
+  invite. Same rt-authcard shell as reset-password.
+{%- endcomment -%}
+
+<div class="rt-wrap">
+  <div class="rt-account-auth">
+    <header class="rt-colhead rt-colhead--center">
+      <h1 class="rt-h1">Activate your account</h1>
+      <p class="rt-colhead__desc">Set a password to finish creating your account.</p>
+    </header>
+
+    <div class="rt-authcard">
+      {%- form 'activate_customer_password' -%}
+        {%- if form.errors -%}
+          <div class="rt-form__err" role="alert">
+            <ul role="list">
+              {%- for field in form.errors -%}
+                <li>{{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}</li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        <div class="rt-field">
+          <label for="ActivatePassword">Password</label>
+          <input type="password" id="ActivatePassword" name="customer[password]" autocomplete="new-password" required>
+        </div>
+
+        <div class="rt-field">
+          <label for="ActivatePasswordConfirm">Confirm password</label>
+          <input type="password" id="ActivatePasswordConfirm" name="customer[password_confirmation]" autocomplete="new-password" required>
+        </div>
+
+        <div class="rt-field-row rt-field-row--actions">
+          <button type="submit" name="accept" value="1" class="rt-btn rt-btn--primary rt-btn--lg">Activate account</button>
+          <button type="submit" name="decline" value="1" formnovalidate class="rt-btn rt-btn--sm rt-btn--ghost">Decline invitation</button>
+        </div>
+      {%- endform -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Activate account"
+}
+{% endschema %}

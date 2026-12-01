@@ -1,0 +1,81 @@
+{%- comment -%}
+  Account dashboard: order history + account details, with a light sidebar
+  nav shared visually with addresses/order (rt-account layout).
+{%- endcomment -%}
+
+<div class="rt-wrap">
+  <div class="rt-account">
+    <header class="rt-colhead">
+      <h1 class="rt-h1">My account</h1>
+      <p class="rt-colhead__desc">Welcome back, {{ customer.first_name | default: customer.name | default: customer.email | escape }}.</p>
+    </header>
+
+    <div class="rt-account__layout">
+      <nav class="rt-account__nav" aria-label="Account">
+        <a href="{{ routes.account_url }}" aria-current="page">Orders</a>
+        <a href="{{ routes.account_addresses_url }}">Addresses</a>
+        {%- form 'customer_logout' -%}
+          <button type="submit" class="rt-account__logout">Sign out</button>
+        {%- endform -%}
+      </nav>
+
+      <div class="rt-account__content">
+        <h2 class="rt-h3">Order history</h2>
+
+        {%- if customer.orders.size > 0 -%}
+          <div class="rt-orders" role="table">
+            <div class="rt-orders__head" role="row">
+              <span role="columnheader">Order</span>
+              <span role="columnheader">Date</span>
+              <span role="columnheader">Payment</span>
+              <span role="columnheader">Fulfillment</span>
+              <span role="columnheader">Total</span>
+            </div>
+            {%- for order in customer.orders -%}
+              <a href="{{ order.customer_url }}" class="rt-orders__row" role="row">
+                <span role="cell" class="rt-orders__num">{{ order.name }}</span>
+                <span role="cell" class="rt-num">{{ order.created_at | date: '%B %d, %Y' }}</span>
+                <span role="cell"><span class="rt-flag rt-flag--quiet">{{ order.financial_status_label }}</span></span>
+                <span role="cell"><span class="rt-flag rt-flag--quiet">{{ order.fulfillment_status_label }}</span></span>
+                <span role="cell" class="rt-num">{{ order.total_price | money }}</span>
+              </a>
+            {%- endfor -%}
+          </div>
+        {%- else -%}
+          <div class="rt-empty">
+            {% render 'rt-icon', icon: 'package' %}
+            <h2>No orders yet</h2>
+            <p>When you place an order, it'll show up here.</p>
+            <div class="rt-empty__actions">
+              <a href="{{ routes.all_products_collection_url }}?filter.v.availability=1" class="rt-btn rt-btn--primary">Shop pet essentials</a>
+            </div>
+          </div>
+        {%- endif -%}
+
+        <h2 class="rt-h3 rt-account__section-gap">Account details</h2>
+        <dl class="rt-account__details">
+          <div>
+            <dt>Name</dt>
+            <dd>{{ customer.name | default: '—' | escape }}</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd>{{ customer.email | escape }}</dd>
+          </div>
+          {%- if customer.default_address -%}
+            <div>
+              <dt>Default address</dt>
+              <dd>{{ customer.default_address | format_address }}</dd>
+            </div>
+          {%- endif -%}
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Account"
+}
+{% endschema %}

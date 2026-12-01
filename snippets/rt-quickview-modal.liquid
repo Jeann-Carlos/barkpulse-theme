@@ -1,0 +1,17 @@
+{%- comment -%}
+  Quick view shell. The body is populated from /products/<handle>.js when a
+  card's Quick view button is pressed, so it always shows the real product,
+  the real price and the real variants — the previous version was a static
+  panel whose fields were overwritten with whatever strings the card passed.
+{%- endcomment -%}
+
+<div class="rt-qv" id="RtQuickView" role="dialog" aria-modal="true" aria-label="Product quick view" aria-hidden="true">
+  <div class="rt-qv__scrim" data-overlay-close></div>
+
+  <div class="rt-qv__dialog">
+    <button type="button" class="rt-qv__close" data-overlay-close aria-label="Close quick view" data-autofocus>
+      {% render 'rt-icon', icon: 'close' %}
+    </button>
+    <div data-quickview-body></div>
+  </div>
+</div>

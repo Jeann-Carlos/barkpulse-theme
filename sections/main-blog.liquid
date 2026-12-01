@@ -1,0 +1,97 @@
+{%- comment -%}
+  Blog index. Reuses the collection page's crumb+h1+count header and rt-grid
+  vocabulary, with a content card (image/title/excerpt/meta) instead of a
+  product card.
+{%- endcomment -%}
+
+{%- assign s = section.settings -%}
+{%- assign blog_heading = blog.title -%}
+{%- if blog.handle == 'news' -%}
+  {%- assign blog_heading = 'Field notes' -%}
+{%- endif -%}
+
+<div class="rt-wrap">
+  <header class="rt-colhead">
+    <nav class="rt-crumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a>
+      {% render 'rt-icon', icon: 'chevron-right' %}
+      <span aria-current="page">{{ blog_heading }}</span>
+    </nav>
+
+    <h1 class="rt-h1">{{ blog_heading }}</h1>
+
+    {%- if blog.articles_count > 0 -%}
+      <p class="rt-colhead__count rt-num">
+        {{ blog.articles_count }} {{ blog.articles_count | pluralize: 'article', 'articles' }}
+      </p>
+    {%- endif -%}
+  </header>
+
+  {%- paginate blog.articles by s.per_page -%}
+    {%- if blog.articles.size > 0 -%}
+      <div class="rt-grid" style="--cols: 3;">
+        {%- for article in blog.articles -%}
+          <a href="{{ article.url }}" class="rt-card rt-card--article">
+            <div class="rt-card__media">
+              {%- if article.image -%}
+                <img
+                  src="{{ article.image | image_url: width: 640 }}"
+                  srcset="{{ article.image | image_url: width: 640 }} 1x, {{ article.image | image_url: width: 1280 }} 2x"
+                  alt="{{ article.image.alt | default: article.title | escape }}"
+                  loading="lazy"
+                  width="640" height="640">
+              {%- else -%}
+                <div class="rt-card__media--empty">{% render 'rt-icon', icon: 'image' %}</div>
+              {%- endif -%}
+            </div>
+            <div class="rt-card__body">
+              <p class="rt-card__spec">{{ article.published_at | date: '%B %d, %Y' }}{% if article.tags.size > 0 %} &middot; {{ article.tags.first }}{% endif %}</p>
+              <h3 class="rt-card__title">{{ article.title }}</h3>
+              {%- if article.excerpt != blank -%}
+                <p class="rt-card__excerpt">{{ article.excerpt | strip_html | truncate: 130 }}</p>
+              {%- else -%}
+                <p class="rt-card__excerpt">{{ article.content | strip_html | truncate: 130 }}</p>
+              {%- endif -%}
+            </div>
+          </a>
+        {%- endfor -%}
+      </div>
+
+      {%- if paginate.pages > 1 -%}
+        <nav class="rt-pager" aria-label="Pagination">
+          {%- if paginate.previous -%}
+            <a href="{{ paginate.previous.url }}" aria-label="Previous page">{% render 'rt-icon', icon: 'chevron-left' %}</a>
+          {%- endif -%}
+          {%- for part in paginate.parts -%}
+            {%- if part.is_link -%}
+              <a href="{{ part.url }}">{{ part.title }}</a>
+            {%- else -%}
+              <span{% if part.title == paginate.current_page %} aria-current="page"{% endif %}>{{ part.title }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if paginate.next -%}
+            <a href="{{ paginate.next.url }}" aria-label="Next page">{% render 'rt-icon', icon: 'chevron-right' %}</a>
+          {%- endif -%}
+        </nav>
+      {%- endif -%}
+    {%- else -%}
+      <div class="rt-empty">
+        {% render 'rt-icon', icon: 'image' %}
+        <h2>Nothing posted yet</h2>
+        <p>Product guides and care notes will appear here when they are ready.</p>
+        <div class="rt-empty__actions">
+          <a href="{{ routes.all_products_collection_url }}?filter.v.availability=1" class="rt-btn rt-btn--primary">Shop pet essentials</a>
+        </div>
+      </div>
+    {%- endif -%}
+  {%- endpaginate -%}
+</div>
+
+{% schema %}
+{
+  "name": "Blog pages",
+  "settings": [
+    { "type": "range", "id": "per_page", "label": "Articles per page", "min": 4, "max": 30, "step": 1, "default": 15 }
+  ]
+}
+{% endschema %}

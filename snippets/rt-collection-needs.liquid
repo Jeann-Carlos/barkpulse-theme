@@ -1,0 +1,102 @@
+{%- comment -%}
+  Problem-led collection navigation. Each destination opens the complete
+  category search, then search-intent.js promotes products with evidence for
+  the selected situation.
+{%- endcomment -%}
+
+{%- liquid
+  assign category_tag = blank
+  assign routes_data = blank
+  assign route_mode = 'search'
+
+  case collection.handle
+    when 'collars-leads-harnesses'
+      assign category_tag = 'bp-walk'
+      assign routes_data = 's01|Pulls through every walk|Find control-focused walking gear|leash||s02|Backs out of the harness|Compare more secure, adjustable fits|shield-check||s03|Night walks feel hard to see|Bring visibility into evening routines|sparkle||s05|Multiple pets tangle their leads|Look for simpler multi-pet handling|paw'
+    when 'apparel-style'
+      assign category_tag = 'bp-apparel'
+      assign routes_data = 's08|Cold mornings need another layer|Compare warmer everyday options|heart||s04|Rain turns every walk muddy|Find coverage for damp conditions|droplet||s03|Night walks feel hard to see|Surface more visible styles|sparkle||s50|Special days need a comfortable outfit|Find comfortable occasion-ready pieces|gift'
+    when 'beds-comfort'
+      assign category_tag = 'bp-comfort'
+      assign routes_data = 's21|Has trouble settling at night|Find cozier places to wind down|bed||s22|A senior pet needs softer rest|Compare more supportive sleep surfaces|heart||s25|The bed never stays clean|Prioritize washable, easier-care options|refresh||s26|Needs a familiar spot away from home|Find portable comfort for travel|carrier'
+    when 'bowls-feeding'
+      assign category_tag = 'bp-feeding'
+      assign routes_data = 's11|Finishes every meal too quickly|Find slower, more engaging feeding options|bowl||s13|Water ends up across the floor|Compare splash- and spill-conscious setups|droplet||s17|Portions are hard to keep consistent|Surface timed and portion-aware feeders|clock||s20|Multiple pets crowd the bowls|Find setups made for multi-pet meals|paw'
+    when 'toys-play'
+      assign category_tag = 'bp-toys'
+      assign routes_data = 's41|Gets bored when home alone|Find toys designed for independent play|toy||s42|Loses interest in toys quickly|Surface more varied, interactive play|refresh||s43|Scratches or chews household items|Compare pet-appropriate chewing outlets|bone||s45|A kitten or puppy is teething|Find smaller, gentler teething options|heart'
+    when 'grooming-care'
+      assign category_tag = 'bp-grooming'
+      assign routes_data = 's31|Shedding reaches every room|Find tools for loose fur and undercoats|brush||s32|Muddy paws arrive at the door|Build a quicker post-walk cleanup|paw||s34|The coat tangles quickly|Compare combing and detangling tools|brush||s35|Nail trims are difficult to organize|Bring the essential tools together|check-circle'
+    when 'health-wellness'
+      assign category_tag = 'bp-health'
+      assign routes_data = 's36|Dental care keeps getting skipped|Find tools for a steadier care routine|stethoscope||s38|Ear-care supplies are scattered|Keep routine-care items easier to find|check-circle||s49|The bedtime routine changes every night|Surface calming bedtime essentials|clock||s29|Needs a recovery corner after active days|Compare products for a quieter recovery corner|heart'
+    when 'carriers-travel'
+      assign category_tag = 'bp-travel'
+      assign routes_data = 's07|Car rides feel restless|Compare more contained travel setups|carrier||s14|Meals need to travel too|Find portable feeding essentials|bowl||s26|Needs a familiar spot away from home|Bring a recognizable rest surface|bed||s23|The carrier or crate floor feels bare|Find mats and pads sized for travel|ruler'
+    when 'waste-cleanup'
+      assign category_tag = 'bp-waste'
+      assign routes_data = 's39|Litter or indoor accidents still happen|Find pads, trays, and containment options|home||s40|Cleanup feels clumsy at home or outside|Compare tools for faster everyday cleanup|waste||s10|Waste bags get left at home|Keep bags and dispensers within reach|package'
+    when 'birds'
+      assign category_tag = 'species-bird'
+      assign route_mode = 'collection'
+      assign routes_data = 'bird-cages-habitats|Habitat needs more usable space|Compare cages and habitat structures|home||bird-feeding-watering|Seed and water spill around the habitat|Browse feeding and watering setups|bowl||bird-perches-stands|Perches offer too little variety|Explore perches and climbing routes|bird||bird-toys-enrichment|Needs more foraging activity|Find play, chewing, and foraging options|toy'
+      assign wild_routes_data = 'w01|Outdoor feeders|Compare feeder styles and refill access|bowl|tag:species-bird AND outdoor feeder||w04|Garden water stations|Look for bird baths and outdoor water setups|droplet|tag:species-bird AND bird bath||w05|Birdhouses and shelter|Browse nesting spaces for outdoor visitors|home|tag:species-bird AND birdhouse||w03|Window viewing|Explore feeders made for a closer view|camera|tag:species-bird AND window feeder'
+  endcase
+-%}
+
+{%- if routes_data != blank and category_tag != blank -%}
+  {%- assign situation_routes = routes_data | split: '||' -%}
+  <nav class="rt-need-routes" aria-labelledby="NeedRoutesTitle">
+    <div class="rt-need-routes__lead">
+      <h2 class="rt-h3" id="NeedRoutesTitle">{% if collection.handle == 'birds' %}Shop for the birds you care for{% else %}Start with what is happening{% endif %}</h2>
+      <p>{% if collection.handle == 'birds' %}Find a companion-bird setup or supplies for the birds visiting outside.{% else %}Choose a situation and we’ll move stronger product matches to the front.{% endif %}</p>
+    </div>
+
+    <ul class="rt-need-routes__list{% if collection.handle == 'birds' %} rt-need-routes__list--birds{% endif %}" role="list">
+      {%- if collection.handle == 'birds' -%}
+        <li class="rt-need-routes__group">Companion birds</li>
+      {%- endif -%}
+      {%- for route_data in situation_routes -%}
+        {%- liquid
+          assign route = route_data | split: '|'
+          assign category_query = 'tag:' | append: category_tag | url_encode
+          assign route_url = routes.search_url | append: '?type=product&options%5Bunavailable_products%5D=hide&q=' | append: category_query | append: '&intent=' | append: route[0]
+          if route_mode == 'collection'
+            assign route_collection = collections[route[0]]
+            assign route_url = route_collection.url | default: collections['birds'].url
+          endif
+        -%}
+        <li>
+          <a href="{{ route_url }}">
+            <span class="rt-need-routes__icon" aria-hidden="true">{% render 'rt-icon', icon: route[3] %}</span>
+            <span><strong>{{ route[1] }}</strong><small>{{ route[2] }}</small></span>
+            {% render 'rt-icon', icon: 'arrow-right' %}
+          </a>
+        </li>
+      {%- endfor -%}
+      {%- if wild_routes_data != blank -%}
+        <li class="rt-need-routes__group">Outdoor visitors</li>
+        {%- assign wild_routes = wild_routes_data | split: '||' -%}
+        {%- for route_data in wild_routes -%}
+          {%- liquid
+            assign route = route_data | split: '|'
+            assign wild_query = route[4] | url_encode
+            assign route_url = routes.search_url | append: '?type=product&q=' | append: wild_query | append: '&intent=' | append: route[0]
+          -%}
+          <li>
+            <a href="{{ route_url }}">
+              <span class="rt-need-routes__icon" aria-hidden="true">{% render 'rt-icon', icon: route[3] %}</span>
+              <span><strong>{{ route[1] }}</strong><small>{{ route[2] }}</small></span>
+              {% render 'rt-icon', icon: 'arrow-right' %}
+            </a>
+          </li>
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+
+    <a class="rt-need-routes__builder" href="{{ routes.root_url }}#scenario-builder">
+      Build a complete setup {% render 'rt-icon', icon: 'arrow-right' %}
+    </a>
+  </nav>
+{%- endif -%}

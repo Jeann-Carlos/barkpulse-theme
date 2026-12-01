@@ -1,0 +1,169 @@
+{%- comment -%}
+  Footer. Link columns come from menus so they stay true as the store grows;
+  the built-in lists are the fallback for a fresh install.
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+  assign footer_pet_scope = 'all'
+  if template.name == 'search'
+    if search.terms == 'tag:species-bird' or search.terms contains ' AND tag:species-bird'
+      assign footer_pet_scope = 'bird'
+    elsif search.terms contains '-tag:species-cat'
+      assign footer_pet_scope = 'dog'
+    elsif search.terms contains 'tag:species-cat'
+      assign footer_pet_scope = 'cat'
+    endif
+  elsif collection.handle contains 'bird'
+    assign footer_pet_scope = 'bird'
+  endif
+-%}
+
+<footer class="rt-footer">
+  <div class="rt-wrap">
+    <div class="rt-footer__cols">
+      <div>
+        <a href="{{ routes.root_url }}" class="rt-mark" aria-label="Pet Pulse — home">
+          <img
+            src="{{ 'petpulse-pulse-mark.png' | asset_url }}"
+            class="rt-mark__pulse"
+            width="176"
+            height="76"
+            alt=""
+            aria-hidden="true"
+            loading="lazy">
+          <span class="rt-mark__copy">
+            <span class="rt-mark__word">Pet Pulse</span>
+            <span class="rt-mark__sub">the heart of pet essentials <span class="rt-mark__arrow" aria-hidden="true">→</span></span>
+          </span>
+        </a>
+        <p class="rt-footer__blurb">{{ s.blurb | default: 'Practical essentials for dogs, cats, and birds, organized into clear shopping categories.' }}</p>
+        <div class="rt-social">
+          {%- if s.instagram != blank -%}<a href="{{ s.instagram }}" aria-label="Instagram">{% render 'rt-icon', icon: 'instagram' %}</a>{%- endif -%}
+          {%- if s.facebook != blank -%}<a href="{{ s.facebook }}" aria-label="Facebook">{% render 'rt-icon', icon: 'facebook' %}</a>{%- endif -%}
+          {%- if s.tiktok != blank -%}<a href="{{ s.tiktok }}" aria-label="TikTok">{% render 'rt-icon', icon: 'tiktok' %}</a>{%- endif -%}
+          {%- if s.youtube != blank -%}<a href="{{ s.youtube }}" aria-label="YouTube">{% render 'rt-icon', icon: 'youtube' %}</a>{%- endif -%}
+        </div>
+      </div>
+
+      <div>
+        <h2 class="rt-footer__h">{{ linklists[s.menu_1].title | default: 'Shop' }}</h2>
+        <ul class="rt-footer__list">
+          {%- if linklists[s.menu_1].links.size > 0 -%}
+            {%- for link in linklists[s.menu_1].links -%}
+              {%- assign footer_handle = blank -%}
+              {%- if link.type == 'collection_link' -%}
+                {%- assign footer_handle = link.object.handle -%}
+              {%- endif -%}
+              {%- capture footer_href -%}{%- render 'rt-scoped-category-url', base_url: link.url, handle: footer_handle, scope: footer_pet_scope -%}{%- endcapture -%}
+              <li><a href="{{ footer_href | escape }}">{{ link.title }}</a></li>
+            {%- endfor -%}
+          {%- else -%}
+            {%- if footer_pet_scope == 'bird' -%}
+              {%- assign footer_handles = 'bird-cages-habitats,bird-perches-stands,bird-toys-enrichment,bird-feeding-watering,bird-grooming-care,bird-travel-handling,bird-nesting-comfort,bird-accessories' | split: ',' -%}
+              {%- assign footer_titles = 'Cages & habitats|Perches & stands|Bird toys & enrichment|Feeding & watering|Bird grooming & care|Travel & handling|Nesting & comfort|Bird accessories' | split: '|' -%}
+            {%- else -%}
+              {%- assign footer_handles = 'collars-leads-harnesses,apparel-style,beds-comfort,bowls-feeding,toys-play,grooming-care,health-wellness,carriers-travel,waste-cleanup' | split: ',' -%}
+              {%- assign footer_titles = 'Collars & leashes|Apparel & style|Beds & comfort|Bowls & feeding|Toys & enrichment|Grooming & care|Health & wellness|Carriers & travel|Waste bags & cleanup' | split: '|' -%}
+            {%- endif -%}
+            {%- for footer_handle in footer_handles -%}
+              {%- assign footer_collection = collections[footer_handle] -%}
+              {%- if footer_collection != blank -%}
+                {%- assign footer_base_url = footer_collection.url | append: '?filter.v.availability=1' -%}
+                {%- if footer_pet_scope == 'bird' -%}
+                  {%- assign footer_base_url = footer_collection.url -%}
+                {%- endif -%}
+                {%- capture footer_href -%}{%- render 'rt-scoped-category-url', base_url: footer_base_url, handle: footer_handle, scope: footer_pet_scope -%}{%- endcapture -%}
+                <li><a href="{{ footer_href | escape }}">{{ footer_titles[forloop.index0] }}</a></li>
+              {%- endif -%}
+            {%- endfor -%}
+            {%- unless footer_pet_scope == 'bird' -%}<li><a href="{{ collections['birds'].url | default: '/collections/birds' }}">Bird essentials</a></li>{%- endunless -%}
+            <li><a href="{{ collections['all'].url | default: '/collections/all' }}">Everything</a></li>
+          {%- endif -%}
+          <li><a href="{{ routes.collections_url }}#SituationIndexTitle">Browse by situation</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="rt-footer__h">{{ linklists[s.menu_2].title | default: 'Help' }}</h2>
+        <ul class="rt-footer__list">
+          {%- if linklists[s.menu_2].links.size > 0 -%}
+            {%- for link in linklists[s.menu_2].links -%}
+              <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+            {%- endfor -%}
+          {%- else -%}
+            <li><a href="{{ routes.search_url }}">Search the catalogue</a></li>
+            <li><a href="{{ pages['contact'].url | default: '/pages/contact' }}">Contact us</a></li>
+            {%- if shop.customer_accounts_enabled -%}<li><a href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}" rel="nofollow">{% if customer %}Your account{% else %}Sign in{% endif %}</a></li>{%- endif -%}
+            <li><a href="{{ routes.cart_url }}">View cart</a></li>
+          {%- endif -%}
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="rt-footer__h">Pet Pulse</h2>
+        <ul class="rt-footer__list">
+          {%- if linklists[s.menu_3].links.size > 0 -%}
+            {%- for link in linklists[s.menu_3].links -%}
+              <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+            {%- endfor -%}
+          {%- else -%}
+            <li><a href="{{ routes.collections_url }}">All categories</a></li>
+            <li><a href="{{ collections['all'].url | default: '/collections/all' }}">All products</a></li>
+            {%- if blogs['news'] != blank and blogs['news'].articles_count > 0 -%}
+              <li><a href="{{ blogs['news'].url }}">Field notes</a></li>
+            {%- endif -%}
+          {%- endif -%}
+        </ul>
+      </div>
+    </div>
+
+    <div class="rt-footer__bar">
+      <span>&copy; {{ 'now' | date: '%Y' }} Pet Pulse. All rights reserved.</span>
+      {%- if localization.available_countries.size > 0 -%}
+        {%- form 'localization', id: 'FooterCountryForm', class: 'rt-country' -%}
+          <label for="FooterCountry">Delivery country</label>
+          <select id="FooterCountry" name="country_code" onchange="this.form.submit()">
+            {%- for country in localization.available_countries -%}
+              <option value="{{ country.iso_code }}" {% if country.iso_code == localization.country.iso_code %}selected{% endif %}>
+                {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+              </option>
+            {%- endfor -%}
+          </select>
+        {%- endform -%}
+      {%- endif -%}
+      {%- if shop.enabled_payment_types.size > 0 -%}
+        <span class="rt-payments">
+          {%- for type in shop.enabled_payment_types -%}
+            {{ type | payment_type_svg_tag: class: 'rt-payment-icon' }}
+          {%- endfor -%}
+        </span>
+      {%- endif -%}
+      {%- if shop.refund_policy != blank or shop.shipping_policy != blank or shop.privacy_policy != blank or shop.terms_of_service != blank -%}
+        <span class="rt-footer__policies">
+          {%- if shop.refund_policy != blank -%}<a href="{{ shop.refund_policy.url }}">Returns</a>{%- endif -%}
+          {%- if shop.shipping_policy != blank -%}<a href="{{ shop.shipping_policy.url }}">Shipping</a>{%- endif -%}
+          {%- if shop.privacy_policy != blank -%}<a href="{{ shop.privacy_policy.url }}">Privacy</a>{%- endif -%}
+          {%- if shop.terms_of_service != blank -%}<a href="{{ shop.terms_of_service.url }}">Terms</a>{%- endif -%}
+        </span>
+      {%- endif -%}
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    { "type": "textarea", "id": "blurb", "label": "About text", "default": "Practical essentials for dogs, cats, and birds, organized into clear shopping categories." },
+    { "type": "link_list", "id": "menu_1", "label": "Column 1 menu" },
+    { "type": "link_list", "id": "menu_2", "label": "Column 2 menu" },
+    { "type": "link_list", "id": "menu_3", "label": "Column 3 menu" },
+    { "type": "header", "content": "Social" },
+    { "type": "url", "id": "instagram", "label": "Instagram" },
+    { "type": "url", "id": "facebook", "label": "Facebook" },
+    { "type": "url", "id": "tiktok", "label": "TikTok" },
+    { "type": "url", "id": "youtube", "label": "YouTube" }
+  ]
+}
+{% endschema %}

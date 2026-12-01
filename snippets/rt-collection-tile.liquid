@@ -1,0 +1,35 @@
+{%- liquid
+  assign card_collection = collection
+  assign card_url = routes.all_products_collection_url
+  if card_collection != blank and card_collection.url != blank
+    assign card_url = card_collection.url
+  endif
+  assign card_url = card_url | append: '?filter.v.availability=1'
+  assign card_image = card_collection.featured_image
+  assign card_asset = asset_name
+  if card_image == blank and card_collection.products.first.featured_image != blank
+    assign card_image = card_collection.products.first.featured_image
+  endif
+-%}
+
+<a class="rt-cat{% if card_image == blank and card_asset == blank %} rt-cat--bare{% endif %}" href="{{ card_url }}">
+  {%- if card_asset != blank -%}
+    <img src="{{ card_asset | asset_url }}" width="800" height="800" loading="lazy" alt="{{ label | escape }}">
+  {%- elsif card_image != blank -%}
+    {{ card_image | image_url: width: 700 | image_tag:
+         widths: '320,480,700',
+         sizes: '(max-width: 640px) 47vw, (max-width: 1000px) 31vw, 29vw',
+         loading: 'lazy',
+         alt: label }}
+  {%- else -%}
+    <span class="rt-cat__placeholder">{% render 'rt-icon', icon: icon %}</span>
+  {%- endif -%}
+  <span class="rt-cat__veil"></span>
+  <span class="rt-cat__body">
+    <span>
+      <span class="rt-cat__name">{{ label | default: card_collection.title }}</span>
+      <span class="rt-cat__meta rt-num">{{ card_collection.products_count | default: 0 }} item{{ card_collection.products_count | default: 0 | pluralize: '', 's' }}</span>
+    </span>
+    <span class="rt-cat__arrow">{% render 'rt-icon', icon: 'arrow-right' %}</span>
+  </span>
+</a>

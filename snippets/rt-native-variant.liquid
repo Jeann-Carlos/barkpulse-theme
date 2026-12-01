@@ -1,0 +1,13 @@
+{%- comment -%}Native purchase selection remains enabled until product-detail enhancement succeeds.{%- endcomment -%}
+{%- assign fallback_variant = selected_variant -%}
+{%- unless fallback_variant.available -%}
+  {%- assign fallback_variant = product.variants | where: 'available', true | first | default: selected_variant -%}
+{%- endunless -%}
+<div class="rt-field rt-variant-fallback" data-variant-fallback>
+  <label for="ProductVariantFallback-{{ section_id }}">Product option</label>
+  <select id="ProductVariantFallback-{{ section_id }}" name="id" required data-native-variant>
+    {%- for variant in product.variants -%}
+      <option value="{{ variant.id }}"{% if variant.id == fallback_variant.id %} selected{% endif %}{% unless variant.available %} disabled{% endunless %}>{{ variant.title | replace: 'Default Title', 'Standard' | escape }} — {{ variant.price | money_with_currency }}{% unless variant.available %} · Unavailable{% endunless %}</option>
+    {%- endfor -%}
+  </select>
+</div>

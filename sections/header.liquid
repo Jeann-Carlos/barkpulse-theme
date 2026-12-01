@@ -1,0 +1,229 @@
+{%- comment -%}
+  Pet Pulse catalogue header.
+  Sticky, live cart count, search that reaches the whole catalogue, and the
+  category rail that carries most of the store's navigation on desktop.
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+  assign header_pet_scope = 'all'
+  assign header_category_handle = blank
+  assign header_search_value = search.terms
+  if header_search_value contains 'tag:bp-' or header_search_value contains 'tag:species-'
+    assign header_search_value = blank
+  endif
+  if template.name == 'search'
+    if search.terms contains 'tag:bp-walk'
+      assign header_category_handle = 'collars-leads-harnesses'
+    elsif search.terms contains 'tag:bp-apparel'
+      assign header_category_handle = 'apparel-style'
+    elsif search.terms contains 'tag:bp-comfort'
+      assign header_category_handle = 'beds-comfort'
+    elsif search.terms contains 'tag:bp-feeding'
+      assign header_category_handle = 'bowls-feeding'
+    elsif search.terms contains 'tag:bp-toys'
+      assign header_category_handle = 'toys-play'
+    elsif search.terms contains 'tag:bp-grooming'
+      assign header_category_handle = 'grooming-care'
+    elsif search.terms contains 'tag:bp-health'
+      assign header_category_handle = 'health-wellness'
+    elsif search.terms contains 'tag:bp-travel'
+      assign header_category_handle = 'carriers-travel'
+    elsif search.terms contains 'tag:bp-waste'
+      assign header_category_handle = 'waste-cleanup'
+    endif
+    if search.terms == 'tag:species-bird'
+      assign header_pet_scope = 'bird'
+    elsif search.terms contains '-tag:species-cat'
+      assign header_pet_scope = 'dog'
+    elsif search.terms contains 'tag:species-cat'
+      assign header_pet_scope = 'cat'
+    endif
+  elsif collection.handle contains 'bird'
+    assign header_pet_scope = 'bird'
+  endif
+-%}
+
+{%- comment -%}Narrow layouts keep one static announcement; hidden messages never become invisible keyboard targets.{%- endcomment -%}
+<div class="rt-promobar{% if s.promo_style == 'signal' %} rt-promobar--signal{% endif %}" data-promobar>
+  <div class="rt-wrap">
+    <div class="rt-promobar__in">
+      <span class="rt-promobar__item">
+        {% render 'rt-icon', icon: 'paw' %}
+        <span><strong>Pet essentials</strong> for dogs, cats, and birds</span>
+      </span>
+      <span class="rt-promobar__item">
+        {% render 'rt-icon', icon: 'search' %}
+        <span>Start with what your pet needs</span>
+      </span>
+      <span class="rt-promobar__item">
+        {% render 'rt-icon', icon: 'lock' %}
+        <span>Secure checkout powered by Shopify</span>
+      </span>
+      <span class="rt-promobar__item">
+        {% render 'rt-icon', icon: 'mail' %}
+        <span><a href="{{ pages['contact'].url | default: '/pages/contact' }}" style="color:inherit;">Questions before ordering? Contact us</a></span>
+      </span>
+    </div>
+  </div>
+</div>
+
+
+
+<header class="rt-header">
+  <div class="rt-wrap">
+    <div class="rt-header__in">
+      <a href="{{ routes.root_url }}" class="rt-mark" aria-label="Pet Pulse — home">
+        <img
+          src="{{ 'petpulse-pulse-mark.png' | asset_url }}"
+          class="rt-mark__pulse"
+          width="104"
+          height="45"
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          fetchpriority="high">
+        <span class="rt-mark__copy">
+          <span id="PetPulseHeaderWordmark" class="rt-mark__word">Pet Pulse</span>
+          <span class="rt-mark__sub">the heart of pet essentials <span class="rt-mark__arrow" aria-hidden="true">→</span></span>
+        </span>
+      </a>
+
+      <petpulse-search class="rt-search">
+        <form action="{{ routes.search_url }}" method="get" role="search">
+          <label class="visually-hidden" for="HeaderSearch">Search the catalogue</label>
+          <span class="rt-search__icon">{% render 'rt-icon', icon: 'search' %}</span>
+          <input
+            type="search"
+            id="HeaderSearch"
+            name="q"
+            value="{{ header_search_value | escape }}"
+            class="rt-search__input"
+            placeholder="{{ s.search_placeholder | default: 'Search collars, beds, bowls, toys…' }}"
+            autocomplete="off"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="HeaderPredictiveResults">
+          <input type="hidden" name="options[prefix]" value="last">
+          <input type="hidden" name="options[unavailable_products]" value="hide">
+          <input type="hidden" name="type" value="product">
+          <button type="submit" class="rt-btn rt-btn--primary rt-search__go">Search</button>
+        </form>
+        <div id="HeaderPredictiveResults" class="rt-predictive" data-predictive-results hidden></div>
+      </petpulse-search>
+
+      <div class="rt-actions">
+        <button type="button" class="rt-iconbtn" data-wishlist-open aria-label="Open saved items, 0 saved">
+          {% render 'rt-icon', icon: 'heart' %}
+          <span>Saved</span>
+          <span class="rt-iconbtn__count rt-num" data-wishlist-count data-count="0">0</span>
+        </button>
+
+        {%- if shop.customer_accounts_enabled -%}
+          <a href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}" class="rt-iconbtn" rel="nofollow" aria-label="{% if customer %}Account{% else %}Sign in{% endif %}">
+            {% render 'rt-icon', icon: 'user' %}
+            <span>{% if customer %}Account{% else %}Sign in{% endif %}</span>
+          </a>
+        {%- endif -%}
+
+        <button type="button" class="rt-iconbtn" data-cart-open aria-label="Open cart, {{ cart.item_count }} item{{ cart.item_count | pluralize: '', 's' }}">
+          {% render 'rt-icon', icon: 'cart' %}
+          <span>Cart</span>
+          <span class="rt-iconbtn__count rt-num" data-cart-count data-count="{{ cart.item_count }}">{{ cart.item_count }}</span>
+        </button>
+
+        <noscript>
+          <a href="{{ routes.cart_url }}" class="rt-iconbtn" aria-label="View cart">
+            {% render 'rt-icon', icon: 'cart' %}
+            <span>Cart</span>
+            <span class="rt-iconbtn__count rt-num">{{ cart.item_count }}</span>
+          </a>
+        </noscript>
+      </div>
+    </div>
+
+    <nav class="rt-nav" aria-label="Browse the catalogue">
+      <div class="rt-nav__pets" aria-label="Shop by pet">
+        <span class="rt-nav__pets-label">Shop by pet</span>
+        <a href="{{ routes.search_url }}?q=-tag%3Aspecies-cat%20AND%20-tag%3Aspecies-bird&amp;type=product&amp;options%5Bprefix%5D=last&amp;options%5Bunavailable_products%5D=hide"
+          class="rt-nav__pet"{% if header_pet_scope == 'dog' %} aria-current="page"{% endif %}>Dogs</a>
+        <a href="{{ routes.search_url }}?q=tag%3Aspecies-cat&amp;type=product&amp;options%5Bprefix%5D=last&amp;options%5Bunavailable_products%5D=hide"
+          class="rt-nav__pet"{% if header_pet_scope == 'cat' %} aria-current="page"{% endif %}>Cats</a>
+        <a href="{{ collections['birds'].url | default: '/collections/birds' }}"
+          class="rt-nav__pet"{% if header_pet_scope == 'bird' %} aria-current="page"{% endif %}>Birds</a>
+        <a href="{{ collections['all'].url | default: '/collections/all' }}"
+          class="rt-nav__pet"{% if header_pet_scope == 'all' and collection.handle == 'all' %} aria-current="page"{% endif %}>All pets</a>
+      </div>
+
+      <div class="pp-shopnav">
+        <petpulse-category-menu>
+        <details class="pp-departments" data-department-menu>
+          <summary>{% render 'rt-icon', icon: 'grid' %} <span>Shop categories</span> {% render 'rt-icon', icon: 'chevron-down' %}</summary>
+          <div class="pp-departments__panel">
+            <div class="pp-departments__intro">
+              <strong>A place for every need.</strong>
+              <p>Explore the essentials, from the first walk to the last nap.</p>
+              <a href="{{ routes.collections_url }}" class="rt-textlink">Explore all categories {% render 'rt-icon', icon: 'arrow-right' %}</a>
+            </div>
+            <div class="pp-departments__links" aria-label="Product categories">
+          {%- if linklists[s.menu].links.size > 0 -%}
+            {%- for link in linklists[s.menu].links -%}
+              {%- assign nav_handle = blank -%}
+              {%- if link.type == 'collection_link' -%}
+                {%- assign nav_handle = link.object.handle -%}
+              {%- endif -%}
+              {%- capture nav_href -%}{%- render 'rt-scoped-category-url', base_url: link.url, handle: nav_handle, scope: header_pet_scope -%}{%- endcapture -%}
+              <a href="{{ nav_href | escape }}"
+                 class="rt-nav__link{% if forloop.first %} rt-nav__link--feature{% endif %}"
+                 {% if link.active or nav_handle != blank and nav_handle == header_category_handle %}aria-current="page"{% endif %}>{{ link.title }}</a>
+            {%- endfor -%}
+          {%- else -%}
+            {%- if header_pet_scope == 'bird' -%}
+              {%- assign nav_handles = 'birds,bird-cages-habitats,bird-perches-stands,bird-toys-enrichment,bird-feeding-watering,bird-grooming-care,bird-travel-handling,bird-nesting-comfort,bird-accessories' | split: ',' -%}
+              {%- assign nav_titles = 'All bird products|Cages & habitats|Perches & stands|Toys & enrichment|Feeding & watering|Grooming & care|Travel & handling|Nesting & comfort|Accessories' | split: '|' -%}
+            {%- else -%}
+              {%- assign nav_handles = 'all,collars-leads-harnesses,apparel-style,beds-comfort,bowls-feeding,toys-play,grooming-care,health-wellness,carriers-travel,waste-cleanup' | split: ',' -%}
+              {%- assign nav_titles = 'All products|Collars & leashes|Apparel & style|Beds & comfort|Bowls & feeding|Toys & enrichment|Grooming & care|Health & wellness|Carriers & travel|Waste bags' | split: '|' -%}
+            {%- endif -%}
+            {%- for nav_handle in nav_handles -%}
+              {%- assign nav_collection = collections[nav_handle] -%}
+              {%- if nav_collection != blank -%}
+                {%- assign nav_base_url = nav_collection.url | append: '?filter.v.availability=1' -%}
+                {%- if nav_handle == 'all' or header_pet_scope == 'bird' -%}
+                  {%- assign nav_base_url = nav_collection.url -%}
+                {%- endif -%}
+                {%- capture nav_href -%}{%- render 'rt-scoped-category-url', base_url: nav_base_url, handle: nav_handle, scope: header_pet_scope -%}{%- endcapture -%}
+                <a href="{{ nav_href | escape }}"
+                   class="rt-nav__link"
+                   {% if collection.handle == nav_handle or header_category_handle == nav_handle %}aria-current="page"{% endif %}>{{ nav_titles[forloop.index0] }}</a>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+            </div>
+          </div>
+        </details>
+        </petpulse-category-menu>
+        <a href="{{ routes.all_products_collection_url }}" class="pp-shopnav__all">All products</a>
+        <a href="{{ routes.root_url }}#scenario-builder" class="pp-shopnav__situation">Find my pet’s shortlist {% render 'rt-icon', icon: 'arrow-right' %}</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Category menu", "info": "Falls back to the nine built-in categories when unset." },
+    { "type": "text", "id": "search_placeholder", "label": "Search placeholder", "default": "Search collars, beds, bowls, toys…" },
+    { "type": "header", "content": "Catalogue bar" },
+    { "type": "select", "id": "promo_style", "label": "Style", "options": [
+      { "value": "dark", "label": "Espresso" },
+      { "value": "signal", "label": "Signal orange" }
+    ], "default": "dark" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,125 @@
+{%- comment -%}
+  Generic content page (About, Shipping, FAQ, etc). The contact handle receives
+  a native Shopify contact form so the support route remains functional even
+  when the page body is empty in admin.
+{%- endcomment -%}
+
+<div class="rt-wrap">
+  <div class="rt-page{% if page.handle == 'contact' %} rt-page--contact{% endif %}">
+    <header class="rt-colhead">
+      <nav class="rt-crumbs" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">Home</a>
+        {% render 'rt-icon', icon: 'chevron-right' %}
+        <span aria-current="page">{{ page.title | escape }}</span>
+      </nav>
+      <h1 class="rt-h1">{{ page.title | escape }}</h1>
+    </header>
+
+    {%- if page.handle == 'contact' -%}
+      {%- if page.content != blank -%}
+        <div class="rt-page__body rt-prose">
+          {{ page.content }}
+        </div>
+      {%- endif -%}
+
+      <div class="rt-contact">
+        <div class="rt-contact__intro">
+          <h2>How can we help?</h2>
+          <p>Send the details we need to understand your question. If it concerns an order, use the same email address used at checkout.</p>
+          <ul class="rt-contact__topics">
+            <li>{% render 'rt-icon', icon: 'tag' %}<span>Product options and sizing</span></li>
+            <li>{% render 'rt-icon', icon: 'package' %}<span>Questions about an order</span></li>
+            <li>{% render 'rt-icon', icon: 'refresh' %}<span>Shipping and return policies</span></li>
+          </ul>
+          <nav class="rt-contact__links" aria-label="Order and policy help">
+            {%- if shop.customer_accounts_enabled -%}
+              <a class="rt-textlink" href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}">View my orders {% render 'rt-icon', icon: 'arrow-right' %}</a>
+            {%- endif -%}
+            {%- if shop.shipping_policy != blank -%}
+              <a class="rt-textlink" href="{{ shop.shipping_policy.url }}">Read the shipping policy {% render 'rt-icon', icon: 'arrow-right' %}</a>
+            {%- endif -%}
+            {%- if shop.refund_policy != blank -%}
+              <a class="rt-textlink" href="{{ shop.refund_policy.url }}">Read the return policy {% render 'rt-icon', icon: 'arrow-right' %}</a>
+            {%- endif -%}
+          </nav>
+        </div>
+
+        <div class="rt-contact__form">
+          {%- form 'contact', id: 'ContactForm' -%}
+            {%- if form.posted_successfully? -%}
+              <p class="rt-form__ok" role="status">
+                {% render 'rt-icon', icon: 'check-circle' %}
+                Your message has been sent.
+              </p>
+            {%- endif -%}
+
+            {%- if form.errors -%}
+              <div class="rt-form__err" id="ContactFormError" role="alert">
+                <p>Please correct the highlighted fields and send your message again.</p>
+                {{ form.errors | default_errors }}
+              </div>
+            {%- endif -%}
+
+            <div class="rt-field-row">
+              <div class="rt-field">
+                <label for="ContactFormName">Name</label>
+                <input
+                  type="text"
+                  id="ContactFormName"
+                  name="contact[name]"
+                  value="{% if form.name %}{{ form.name | escape }}{% elsif customer %}{{ customer.name | escape }}{% endif %}"
+                  autocomplete="name">
+              </div>
+              <div class="rt-field">
+                <label for="ContactFormEmail">Email <span aria-hidden="true">*</span></label>
+                <input
+                  type="email"
+                  id="ContactFormEmail"
+                  name="contact[email]"
+                  value="{% if form.email %}{{ form.email | escape }}{% elsif customer %}{{ customer.email | escape }}{% endif %}"
+                  autocomplete="email"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  required
+                  {% if form.errors contains 'email' %}aria-invalid="true" aria-describedby="ContactFormError"{% endif %}>
+              </div>
+            </div>
+
+            <div class="rt-field">
+              <label for="ContactFormOrder">Order number <span class="rt-field__optional">Optional</span></label>
+              <input
+                type="text"
+                id="ContactFormOrder"
+                name="contact[order_number]"
+                value="{{ form.order_number | escape }}"
+                autocomplete="off"
+                placeholder="For example, #1234">
+            </div>
+
+            <div class="rt-field">
+              <label for="ContactFormMessage">How can we help? <span aria-hidden="true">*</span></label>
+              <textarea
+                id="ContactFormMessage"
+                name="contact[body]"
+                rows="7"
+                required
+                {% if form.errors contains 'body' %}aria-invalid="true" aria-describedby="ContactFormError"{% endif %}>{{ form.body | escape }}</textarea>
+            </div>
+
+            <button type="submit" class="rt-btn rt-btn--primary rt-btn--lg">Send message</button>
+          {%- endform -%}
+        </div>
+      </div>
+    {%- else -%}
+      <div class="rt-page__body rt-prose">
+        {{ page.content }}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Page"
+}
+{% endschema %}

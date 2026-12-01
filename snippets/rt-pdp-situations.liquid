@@ -1,0 +1,40 @@
+{%- comment -%}
+  Situations this product is audited for (its need-* tags), as links into the
+  situation-recognized catalogue search. Only rendered when the product carries
+  audited need tags — the store never infers a fit without evidence.
+{%- endcomment -%}
+
+{%- liquid
+  assign need_list = ''
+  for tag in product.tags
+    assign tag_prefix = tag | slice: 0, 5
+    if tag_prefix == 'need-'
+      assign need_list = need_list | append: tag | append: ','
+    endif
+  endfor
+-%}
+
+{%- if need_list != blank -%}
+  {%- capture situations_data -%}{%- render 'rt-situations-raw' -%}{%- endcapture -%}
+  {%- assign situations_data = situations_data | strip -%}
+  {%- assign situations = situations_data | split: '||' -%}
+  {%- assign chip_count = 0 -%}
+  <section class="rt-pdp-situations" aria-label="Situations this product fits">
+    <p class="rt-lbl">Fits these situations</p>
+    <ul role="list">
+      {%- for situation_data in situations -%}
+        {%- assign situation = situation_data | split: '|' -%}
+        {%- assign situation_token = situation[0] | append: ',' -%}
+        {%- if need_list contains situation_token and chip_count < 6 -%}
+          {%- assign situation_query = 'tag:' | append: situation[3] | url_encode -%}
+          <li>
+            <a href="{{ routes.search_url }}?type=product&amp;options%5Bunavailable_products%5D=hide&amp;q={{ situation_query }}&amp;intent={{ situation[0] }}">
+              {{- situation[1] -}}
+            </a>
+          </li>
+          {%- assign chip_count = chip_count | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </section>
+{%- endif -%}

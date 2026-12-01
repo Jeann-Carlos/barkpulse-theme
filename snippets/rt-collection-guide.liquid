@@ -1,0 +1,56 @@
+{%- liquid
+  assign guide_intro = blank
+  assign guide_points = blank
+
+  case collection.handle
+    when 'collars-leads-harnesses'
+      assign guide_intro = 'Start with measurements and the kind of outing you are planning. Product names alone cannot confirm fit.'
+      assign guide_points = 'Measure before choosing|Use the supplier size chart and compare neck, chest, and body measurements.||Match the attachment style|Check where a lead connects and whether the design suits ordinary walks, training, or travel.||Inspect every adjustment|Confirm buckles, straps, and closures are secure before each outing.||Plan for visibility|For darker routes, compare reflective or illuminated details where the listing confirms them.'
+    when 'apparel-style'
+      assign guide_intro = 'A good apparel choice starts with fit, movement, and the conditions in which it will be worn.'
+      assign guide_points = 'Use body measurements|Compare the listing chart with neck, chest, and back length rather than relying on breed alone.||Check the closure|Look at how the garment fastens and whether it leaves room for comfortable movement.||Match the conditions|Confirm whether the material is intended for warmth, rain, visibility, or decoration.||Read the care details|Check washing instructions and inspect decorative parts before reuse.'
+    when 'beds-comfort'
+      assign guide_intro = 'Choose a rest surface around your pet’s sleeping position, available space, and your cleaning routine.'
+      assign guide_points = 'Measure the resting space|Compare usable dimensions with the space your pet occupies while fully stretched.||Review the structure|Check fill, edge height, and surface description instead of assuming support from appearance.||Plan for cleaning|Look for confirmed removable covers, washable parts, and drying instructions.||Choose the location first|Floor type, crate dimensions, travel use, and room temperature can change the practical fit.'
+    when 'bowls-feeding'
+      assign guide_intro = 'Capacity, stability, cleaning, and the way your pet eats matter more than decorative style.'
+      assign guide_points = 'Confirm capacity|Check the listed volume and dimensions against the portion or water amount you actually serve.||Look at the base|For sliding or tipping, compare weight, shape, suction, or non-slip details stated by the supplier.||Check cleaning access|Review whether pieces separate and what the listing says about hand washing or dishwasher use.||Inspect powered features|For automatic products, verify power source, programming controls, and included parts.'
+    when 'toys-play'
+      assign guide_intro = 'Match toys to pet size, play style, and supervision—not just color or character.'
+      assign guide_points = 'Start with pet size|Check dimensions and avoid pieces that are too small for the intended pet.||Match the play style|Fetch, chewing, puzzles, and independent play place different demands on a toy.||Inspect materials often|Supervise play, remove damaged toys, and follow the supplier’s use guidance.||Rotate instead of overloading|A smaller rotation can make different textures and play patterns easier to notice.'
+    when 'grooming-care'
+      assign guide_intro = 'Choose grooming tools for the coat or body area named in the listing and introduce them gradually.'
+      assign guide_points = 'Match the coat or task|Brushes, combs, bathing tools, and nail tools are not interchangeable.||Check working dimensions|Review tooth length, head width, blade size, and handle shape where provided.||Keep tools clean|Follow care instructions and clean reusable surfaces between sessions.||Stop if discomfort appears|Use gentle pressure and seek professional guidance when routine care becomes difficult.'
+    when 'health-wellness'
+      assign guide_intro = 'These products can support routine care, but a storefront listing cannot diagnose or treat a health condition.'
+      assign guide_points = 'Read the intended use|Confirm the product is made for the species, body area, and routine described.||Review every ingredient|For topical or ingestible products, verify the complete supplier information before use.||Do not guess at symptoms|Ask a veterinarian about persistent, painful, sudden, or unexplained changes.||Keep care consistent|Choose formats you can use safely and according to the supplied directions.'
+    when 'carriers-travel'
+      assign guide_intro = 'Travel products need to fit the pet, the vehicle or destination, and the exact way they will be carried.'
+      assign guide_points = 'Measure pet and space|Check internal dimensions, openings, and any listed weight guidance.||Review restraint points|Confirm how the product attaches or is carried; never assume vehicle-crash protection.||Check ventilation and access|Look at airflow, entry points, closures, and cleaning access.||Test before the trip|Let your pet encounter the setup at home before relying on it away from home.'
+    when 'waste-cleanup'
+      assign guide_intro = 'The right cleanup setup depends on where it will be used, what it must contain, and how refills work.'
+      assign guide_points = 'Match the use location|Indoor pads, litter tools, outdoor bags, and surface cleaners solve different jobs.||Check size and format|Compare dimensions, roll or refill compatibility, and the amount included.||Review surface guidance|Only use cleaners on materials named as compatible in the supplied instructions.||Plan disposal and storage|Keep used items contained and store unused supplies where they stay dry and reachable.'
+    when 'birds'
+      assign guide_intro = 'Start with the intended bird and setting. A companion-bird habitat and an outdoor feeding station call for different equipment.'
+      assign guide_points = 'Confirm the intended use|Check whether the listing is for companion birds, outdoor visitors, or both.||Measure before placing|For indoor gear, compare dimensions with the usable habitat space. For outdoor gear, check the mounting location and clearances.||Review materials and exposure|Inspect listed materials, attachments, and weather suitability before relying on an item outside.||Plan routine care|Choose feeders, baths, toys, and accessories you can inspect, refill, or clean as the supplier directs.'
+  endcase
+-%}
+
+{%- if guide_intro != blank -%}
+  <section class="rt-collection-guide" aria-labelledby="CollectionGuideTitle">
+    <div class="rt-collection-guide__heading">
+      <h2 class="rt-h2" id="CollectionGuideTitle">Choose with the routine in mind</h2>
+      <p>{{ guide_intro }}</p>
+    </div>
+    <dl class="rt-collection-guide__list">
+      {%- assign points = guide_points | split: '||' -%}
+      {%- for point_data in points -%}
+        {%- assign point = point_data | split: '|' -%}
+        <div>
+          <dt>{% render 'rt-icon', icon: 'check-circle' %} {{ point[0] }}</dt>
+          <dd>{{ point[1] }}</dd>
+        </div>
+      {%- endfor -%}
+    </dl>
+  </section>
+{%- endif -%}

@@ -1,0 +1,15 @@
+{%- comment -%}
+  Product-card fragment used by situation-ranked recommendations.
+  Unlike the setup-builder fragment, this keeps the standard product action so
+  a shopper can add a single-option item without leaving the product page.
+{%- endcomment -%}
+<div data-recommendation-product-card>
+  {% render 'rt-product-card', product: product %}
+</div>
+
+{% schema %}
+{
+  "name": "Recommendation card",
+  "settings": []
+}
+{% endschema %}

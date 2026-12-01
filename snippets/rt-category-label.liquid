@@ -1,0 +1,43 @@
+{%- comment -%}
+  Converts supplier-facing Shopify product types into Pet Pulse's customer-
+  facing category language. Keep this mapping aligned with the nine collection
+  labels used in the header and collection directory.
+{%- endcomment -%}
+
+{%- liquid
+  assign raw_type = product_type | default: product.type | strip
+  assign type_key = raw_type | downcase
+
+  case type_key
+    when 'collars, leads & harnesses', 'collars & leashes', 'collars and leashes'
+      echo 'Collars & leashes'
+    when 'apparel & style', 'apparel and style'
+      echo 'Apparel & style'
+    when 'beds & comfort', 'beds and comfort'
+      echo 'Beds & comfort'
+    when 'bowls & feeding', 'bowls and feeding'
+      echo 'Bowls & feeding'
+    when 'toys & play', 'toys & enrichment', 'toys and enrichment'
+      echo 'Toys & enrichment'
+    when 'grooming & care', 'grooming and care'
+      echo 'Grooming & care'
+    when 'health & wellness', 'health and wellness'
+      echo 'Health & wellness'
+    when 'carriers & travel', 'carriers and travel'
+      echo 'Carriers & travel'
+    when 'waste & cleanup', 'waste bags & cleanup', 'waste and cleanup'
+      echo 'Waste bags & cleanup'
+    when 'feeding'
+      echo 'Bowls & feeding'
+    when 'travel'
+      echo 'Carriers & travel'
+    when 'collars', 'harnesses', 'leashes', 'harness', 'leash'
+      echo 'Collars & leashes'
+    when 'blankets'
+      echo 'Beds & comfort'
+    when 'apparel & weather', 'style & personalized'
+      echo 'Apparel & style'
+    else
+      echo raw_type
+  endcase
+-%}

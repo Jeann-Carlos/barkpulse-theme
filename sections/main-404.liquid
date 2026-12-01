@@ -1,0 +1,80 @@
+{%- comment -%}
+  Pet Pulse 404 section: search and current catalogue recovery routes.
+{%- endcomment -%}
+
+{%- assign s = section.settings -%}
+
+<section class="rt-not-found rt-sec">
+  <div class="rt-wrap">
+    <div class="rt-not-found__shell">
+      <div class="rt-not-found__main">
+        <span class="rt-not-found__icon" aria-hidden="true">{% render 'rt-icon', icon: 'package' %}</span>
+        <h1 class="rt-h1">{{ s.heading | default: 'Page not found' }}</h1>
+        <p>{{ s.text | default: "The product or page you are looking for may have moved. Search the catalogue or choose another route." }}</p>
+
+        <petpulse-search class="rt-search rt-not-found__search">
+          <form action="{{ routes.search_url }}" method="get" role="search">
+            <label class="visually-hidden" for="NotFoundSearch">Search the product catalogue</label>
+            <span class="rt-search__icon">{% render 'rt-icon', icon: 'search' %}</span>
+            <input
+              type="search"
+              id="NotFoundSearch"
+              name="q"
+              class="rt-search__input"
+              placeholder="Search products or a situation"
+              autocomplete="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="NotFoundPredictiveResults">
+            <input type="hidden" name="type" value="product">
+            <input type="hidden" name="options[prefix]" value="last">
+            <input type="hidden" name="options[unavailable_products]" value="hide">
+            <button type="submit" class="rt-btn rt-btn--primary rt-search__go">Search</button>
+          </form>
+          <div id="NotFoundPredictiveResults" class="rt-predictive" data-predictive-results hidden></div>
+        </petpulse-search>
+
+        <div class="rt-not-found__actions">
+          <a href="{{ collections['all'].url | default: '/collections/all' }}" class="rt-btn rt-btn--primary">Browse all products</a>
+          <a href="{{ routes.root_url }}" class="rt-btn rt-btn--outline">{{ s.cta | default: 'Back to home' }}</a>
+        </div>
+      </div>
+
+      <aside class="rt-not-found__routes" aria-labelledby="NotFoundRoutes">
+        <h2 class="rt-h3" id="NotFoundRoutes">Choose another way in</h2>
+        <div class="rt-not-found__links">
+          <a href="{{ routes.search_url }}?q=-tag%3Aspecies-cat%20AND%20-tag%3Aspecies-bird&amp;type=product&amp;options%5Bprefix%5D=last&amp;options%5Bunavailable_products%5D=hide">
+            {% render 'rt-icon', icon: 'paw' %}<span><strong>Shop for dogs</strong><small>Browse dog-compatible essentials</small></span>{% render 'rt-icon', icon: 'arrow-right' %}
+          </a>
+          <a href="{{ routes.search_url }}?q=tag%3Aspecies-cat&amp;type=product&amp;options%5Bprefix%5D=last&amp;options%5Bunavailable_products%5D=hide">
+            {% render 'rt-icon', icon: 'paw' %}<span><strong>Shop for cats</strong><small>Browse cat-compatible essentials</small></span>{% render 'rt-icon', icon: 'arrow-right' %}
+          </a>
+          <a href="{{ collections['birds'].url | default: '/collections/birds' }}">
+            {% render 'rt-icon', icon: 'leaf' %}<span><strong>Shop for birds</strong><small>Explore bird feeding, habitat, and enrichment</small></span>{% render 'rt-icon', icon: 'arrow-right' %}
+          </a>
+          <a href="{{ routes.collections_url }}">
+            {% render 'rt-icon', icon: 'grid' %}<span><strong>Shop by category</strong><small>Explore the full catalogue by department</small></span>{% render 'rt-icon', icon: 'arrow-right' %}
+          </a>
+          <a href="{{ routes.root_url }}#scenario-builder">
+            {% render 'rt-icon', icon: 'search' %}<span><strong>Start with a situation</strong><small>Build a setup around a real need</small></span>{% render 'rt-icon', icon: 'arrow-right' %}
+          </a>
+          <a href="{{ pages['contact'].url | default: '/pages/contact' }}">
+            {% render 'rt-icon', icon: 'headset' %}<span><strong>Ask for help</strong><small>Contact Pet Pulse support</small></span>{% render 'rt-icon', icon: 'arrow-right' %}
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "404 Page",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Page not found" },
+    { "type": "textarea", "id": "text", "label": "Description", "default": "The product or page you are looking for may have moved. Search the catalogue or choose another route." },
+    { "type": "text", "id": "cta", "label": "Button label", "default": "Back to home" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,103 @@
+{%- comment -%}
+  Image-led brand hero. A merchant image overrides the original generated
+  companion-animal brand artwork; the artwork does not depict a catalogue product.
+{%- endcomment -%}
+
+{%- assign s = section.settings -%}
+
+<!-- Pet Pulse retail refresh: photo-led shopping, compact pet routes, real product shelves,
+     and a situation-based shortlist. Public retail references informed the hierarchy;
+     markup, artwork, catalogue, and interactions belong to this Shopify theme. -->
+<petpulse-home-hero>
+<section class="rt-hero rt-hero--companions">
+  <div class="rt-wrap">
+    <div class="rt-hero__grid">
+      <div class="pp-hero-copy">
+        <h1 class="rt-display">{{ s.heading | default: 'Find the right pet essentials faster.' }}</h1>
+
+        <p class="rt-lede rt-hero__sub">
+          {{ s.subheading | default: 'Pet Pulse organizes practical supplies for dogs, cats, and birds around the need you are solving, so you can skip the endless aisle.' }}
+        </p>
+
+        <div class="rt-hero__cta">
+          <a href="{{ s.cta_url | default: routes.all_products_collection_url }}" class="rt-btn rt-btn--primary rt-btn--lg">
+            {{ s.cta_label | default: 'Shop pet essentials' }}
+            {% render 'rt-icon', icon: 'arrow-right' %}
+          </a>
+
+          {%- if s.cta2_label != blank -%}
+            <a href="{{ s.cta2_url | default: '#Offers' }}" class="rt-btn rt-btn--outline rt-btn--lg">{{ s.cta2_label }}</a>
+          {%- endif -%}
+        </div>
+
+        <div class="rt-hero__reassure">
+          <span>{% render 'rt-icon', icon: 'grid' %} {{ s.reassure_1 | default: 'Shop by pet and category' }}</span>
+          <span>{% render 'rt-icon', icon: 'tag' %} {{ s.reassure_2 | default: 'Product options shown clearly' }}</span>
+          <span>{% render 'rt-icon', icon: 'lock' %} {{ s.reassure_3 | default: 'Secure Shopify checkout' }}</span>
+        </div>
+      </div>
+
+        <div class="rt-hero__media">
+          <div class="rt-hero__frame">
+            {%- if s.image != blank -%}
+            {{ s.image | image_url: width: 1200 | image_tag:
+                 widths: '600,900,1200,1600',
+                 sizes: '(max-width: 900px) 100vw, 46vw',
+                 fetchpriority: 'high',
+                 alt: s.image.alt | default: 'A pet using a product from the Pet Pulse catalogue' }}
+            {%- else -%}
+              <img class="pp-hero-visual is-active" data-hero-visual="dog" src="{{ 'petpulse-shop-dogs.webp' | asset_url }}" width="1200" height="900" alt="A happy dog standing in a warm, sunlit entryway" fetchpriority="high" decoding="async">
+              <img class="pp-hero-visual" data-hero-visual="cat" aria-hidden="true" data-hero-src="{{ 'petpulse-shop-cats.webp' | asset_url }}" width="1200" height="900" alt="A tabby cat sitting in a warm, sunlit living room" loading="lazy" decoding="async">
+              <img class="pp-hero-visual" data-hero-visual="bird" aria-hidden="true" data-hero-src="{{ 'petpulse-shop-birds.webp' | asset_url }}" width="1200" height="900" alt="A cockatiel perched in a warm, sunlit living room" loading="lazy" decoding="async">
+              <img class="pp-hero-visual" data-hero-visual="both" aria-hidden="true" data-hero-src="{{ 'petpulse-home-companions.webp' | asset_url }}" width="1200" height="800" alt="A golden retriever and tabby cat relaxing together in a sunlit home" loading="lazy" decoding="async">
+            {%- endif -%}
+            <p class="pp-hero-photo-fallback" data-hero-photo-fallback hidden>Pet essentials for everyday life.</p>
+          </div>
+
+          <a class="pp-hero-prompt" href="#scenario-builder" data-hero-situation data-query="muddy paws">
+            <span class="pp-hero-prompt__icon" aria-hidden="true">{% render 'rt-icon', icon: 'sparkle' %}</span>
+            <strong data-hero-situation-label>Muddy paws at the door</strong>
+            <span class="pp-hero-prompt__action">Find a better setup {% render 'rt-icon', icon: 'arrow-right' %}</span>
+          </a>
+
+          <button class="pp-hero-motion" type="button" data-hero-motion aria-pressed="false" hidden>Pause examples</button>
+
+          {%- if s.pin_figure != blank -%}
+            <div class="rt-hero__pin">
+              <div>
+                <span class="rt-hero__pin-figure rt-num">{{ s.pin_figure }}</span>
+              </div>
+              <p>{{ s.pin_text }}</p>
+            </div>
+          {%- endif -%}
+        </div>
+    </div>
+  </div>
+</section>
+</petpulse-home-hero>
+
+
+
+{% schema %}
+{
+  "name": "Hero",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Headline", "default": "Find the right pet essentials faster." },
+    { "type": "textarea", "id": "subheading", "label": "Subtext", "info": "Explain how the catalogue helps without adding unverified product or service claims.", "default": "Pet Pulse organizes practical supplies for dogs, cats, and birds around the need you are solving, so you can skip the endless aisle." },
+    { "type": "image_picker", "id": "image", "label": "Hero image", "info": "Lifestyle: a real pet using the product, outdoors or at home. Not a cutout." },
+    { "type": "header", "content": "Primary action" },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Start with a need" },
+    { "type": "url", "id": "cta_url", "label": "Button link" },
+    { "type": "text", "id": "cta2_label", "label": "Secondary label", "default": "Browse all categories" },
+    { "type": "url", "id": "cta2_url", "label": "Secondary link" },
+    { "type": "header", "content": "Catalogue details" },
+    { "type": "text", "id": "reassure_1", "label": "First", "default": "Problem-first browsing" },
+    { "type": "text", "id": "reassure_2", "label": "Second", "default": "One category per product" },
+    { "type": "text", "id": "reassure_3", "label": "Third", "default": "Secure Shopify checkout" },
+    { "type": "header", "content": "Optional image note" },
+    { "type": "text", "id": "pin_figure", "label": "Short figure" },
+    { "type": "text", "id": "pin_text", "label": "Caption" }
+  ],
+  "presets": [{ "name": "Hero" }]
+}
+{% endschema %}

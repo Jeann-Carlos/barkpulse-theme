@@ -1,0 +1,156 @@
+{%- comment -%}
+  Social proof in two layers.
+  The UGC wall is the emotional argument — other people's pets, in other
+  people's homes, using the thing. The review rail is the rational one, with
+  the rating distribution shown rather than a single averaged number, because
+  buyers who are about to spend $80 on a bed want to see the 1-star tail.
+{%- endcomment -%}
+
+{%- assign s = section.settings -%}
+
+<section class="rt-sec rt-sec--tint">
+  <div class="rt-wrap">
+    <div class="rt-sechead">
+      <div class="rt-sechead__text">
+        <h2 class="rt-h2">{{ s.heading | default: 'Customer stories' }}</h2>
+        {%- if s.subheading != blank -%}<p>{{ s.subheading }}</p>{%- endif -%}
+      </div>
+      {%- if s.ugc_handle != blank -%}
+        <a href="{{ s.ugc_url | default: '#' }}" class="rt-textlink">
+          {% render 'rt-icon', icon: 'camera' %} Tag {{ s.ugc_handle }} to appear here
+        </a>
+      {%- endif -%}
+    </div>
+
+    {%- assign ugc_count = 0 -%}
+    {%- for block in section.blocks -%}{%- if block.type == 'ugc' -%}{%- assign ugc_count = ugc_count | plus: 1 -%}{%- endif -%}{%- endfor -%}
+
+    {%- if ugc_count > 0 -%}
+      <div class="rt-ugc">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'ugc' -%}
+            <a class="rt-ugc__tile" href="{{ block.settings.url | default: '/collections/all' }}" {{ block.shopify_attributes }}>
+              {%- if block.settings.image != blank -%}
+                {{ block.settings.image | image_url: width: 500 | image_tag:
+                     widths: '250,375,500', sizes: '(max-width: 640px) 46vw, 18vw',
+                     loading: 'lazy', alt: block.settings.caption | default: 'Customer photo' }}
+              {%- endif -%}
+              {%- if block.settings.product_label != blank -%}
+                <span class="rt-ugc__shop">{{ block.settings.product_label }}</span>
+              {%- endif -%}
+              {%- if block.settings.caption != blank -%}
+                <span class="rt-ugc__caption">{% render 'rt-icon', icon: 'camera' %}{{ block.settings.caption }}</span>
+              {%- endif -%}
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div style="margin-top: clamp(2rem, 4vw, 3.25rem);">
+      {%- if s.show_scorecard -%}
+        <div class="rt-scorecard">
+          <div>
+            <div class="rt-scorecard__figure rt-num">{{ s.score }}</div>
+            {% render 'rt-stars', rating: s.score, size: 'lg', label_only: true %}
+            <p class="rt-colhead__count" style="margin-top:0.4rem;">{{ s.score_count }} reviews</p>
+          </div>
+          <div class="rt-scorecard__bars">
+            {%- assign dist = s.distribution | split: ',' -%}
+            {%- for pct in dist -%}
+              {%- assign starnum = 5 | minus: forloop.index0 -%}
+              <div class="rt-scorebar">
+                <span class="rt-num">{{ starnum }}</span>
+                <span class="rt-scorebar__track"><span class="rt-scorebar__fill" style="width: {{ pct | strip }}%;"></span></span>
+                <span class="rt-num">{{ pct | strip }}%</span>
+              </div>
+            {%- endfor -%}
+          </div>
+          <div>
+            <p class="rt-body" style="font-size:var(--fs-sm); max-width:32ch;">{{ s.score_note }}</p>
+          </div>
+        </div>
+      {%- endif -%}
+
+      <div class="rt-sechead" data-carousel>
+        <div class="rt-sechead__text">
+          <h3 class="rt-h3">{{ s.reviews_heading | default: 'Customer reviews' }}</h3>
+        </div>
+        <div class="rt-carousel-nav">
+          <button type="button" data-carousel-step="-1" aria-label="Previous reviews">{% render 'rt-icon', icon: 'chevron-left' %}</button>
+          <button type="button" data-carousel-step="1" aria-label="Next reviews">{% render 'rt-icon', icon: 'chevron-right' %}</button>
+        </div>
+      </div>
+
+      <div class="rt-reviews" data-carousel-track tabindex="0" role="region" aria-label="Customer reviews">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'review' -%}
+            <figure class="rt-review" {{ block.shopify_attributes }}>
+              {% render 'rt-stars', rating: block.settings.rating, label_only: true %}
+              <blockquote class="rt-review__quote">{{ block.settings.quote }}</blockquote>
+              <figcaption class="rt-review__who">
+                {%- if block.settings.avatar != blank -%}
+                  {{ block.settings.avatar | image_url: width: 76 | image_tag: class: 'rt-review__avatar', loading: 'lazy', alt: block.settings.name }}
+                {%- endif -%}
+                <div>
+                  <p class="rt-review__name">{{ block.settings.name }}</p>
+                  <p class="rt-review__meta">
+                    {{ block.settings.meta }}
+                    {%- if block.settings.verified -%}
+                      &middot; <span class="rt-review__verified">{% render 'rt-icon', icon: 'check-circle' %} Verified</span>
+                    {%- endif -%}
+                  </p>
+                </div>
+              </figcaption>
+            </figure>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Social proof",
+  "max_blocks": 24,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Customer stories" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Add only real customer photos and reviews with permission." },
+    { "type": "text", "id": "ugc_handle", "label": "Social handle" },
+    { "type": "url", "id": "ugc_url", "label": "Social link" },
+    { "type": "header", "content": "Rating summary" },
+    { "type": "checkbox", "id": "show_scorecard", "label": "Show rating distribution", "default": false },
+    { "type": "text", "id": "score", "label": "Average score", "default": "0" },
+    { "type": "text", "id": "score_count", "label": "Review count", "default": "0" },
+    { "type": "text", "id": "distribution", "label": "Distribution, 5→1 star, comma separated", "default": "0, 0, 0, 0, 0" },
+    { "type": "textarea", "id": "score_note", "label": "Note" },
+    { "type": "text", "id": "reviews_heading", "label": "Review rail heading", "default": "Customer reviews" }
+  ],
+  "blocks": [
+    {
+      "type": "ugc",
+      "name": "Customer photo",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Photo" },
+        { "type": "text", "id": "caption", "label": "Caption", "default": "@handle" },
+        { "type": "text", "id": "product_label", "label": "Product badge", "default": "Shop this" },
+        { "type": "url", "id": "url", "label": "Link to product" }
+      ]
+    },
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "range", "id": "rating", "label": "Rating", "min": 1, "max": 5, "step": 1, "default": 5 },
+        { "type": "textarea", "id": "quote", "label": "Quote", "default": "Add a real customer review here." },
+        { "type": "image_picker", "id": "avatar", "label": "Avatar" },
+        { "type": "text", "id": "name", "label": "Name", "default": "Customer name" },
+        { "type": "text", "id": "meta", "label": "Context" },
+        { "type": "checkbox", "id": "verified", "label": "Verified purchase", "default": false }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Social proof" }]
+}
+{% endschema %}

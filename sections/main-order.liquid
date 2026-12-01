@@ -1,0 +1,86 @@
+{%- comment -%}
+  Single order status page. Line items reuse the cart's rt-line pattern,
+  address/summary reuse rt-account chrome.
+{%- endcomment -%}
+
+<div class="rt-wrap">
+  <div class="rt-account">
+    <header class="rt-colhead">
+      <nav class="rt-crumbs" aria-label="Breadcrumb">
+        <a href="{{ routes.account_url }}">My account</a>
+        {% render 'rt-icon', icon: 'chevron-right' %}
+        <span aria-current="page">Order {{ order.name }}</span>
+      </nav>
+      <h1 class="rt-h1">Order {{ order.name }}</h1>
+      <p class="rt-colhead__desc">Placed {{ order.created_at | date: '%B %d, %Y' }}</p>
+      <div class="rt-row">
+        <span class="rt-flag rt-flag--quiet">{{ order.financial_status_label }}</span>
+        <span class="rt-flag rt-flag--quiet">{{ order.fulfillment_status_label }}</span>
+      </div>
+    </header>
+
+    <div class="rt-account__layout">
+      <div class="rt-account__content">
+        <div class="rt-lineitems">
+          {%- for line_item in order.line_items -%}
+            <div class="rt-line">
+              <div class="rt-line__media">
+                {%- if line_item.image -%}
+                  <img src="{{ line_item.image | image_url: width: 200 }}" alt="{{ line_item.image.alt | escape }}" width="96" height="96" loading="lazy">
+                {%- endif -%}
+              </div>
+              <div>
+                <p class="rt-line__title">{{ line_item.title }}</p>
+                {%- if line_item.variant.title != 'Default Title' -%}
+                  <p class="rt-line__opts">{{ line_item.variant.title }}</p>
+                {%- endif -%}
+                <p class="rt-line__opts">Qty {{ line_item.quantity }}</p>
+              </div>
+              <p class="rt-line__total">{{ line_item.final_line_price | money }}</p>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <dl class="rt-account__details">
+          <div>
+            <dt>Subtotal</dt>
+            <dd class="rt-num">{{ order.line_items_subtotal_price | money }}</dd>
+          </div>
+          {%- for shipping_method in order.shipping_methods -%}
+            <div>
+              <dt>Shipping — {{ shipping_method.title }}</dt>
+              <dd class="rt-num">{{ shipping_method.price | money }}</dd>
+            </div>
+          {%- endfor -%}
+          {%- for line in order.tax_lines -%}
+            <div>
+              <dt>Tax — {{ line.title }} ({{ line.rate | times: 100 }}%)</dt>
+              <dd class="rt-num">{{ line.price | money }}</dd>
+            </div>
+          {%- endfor -%}
+          <div>
+            <dt>Total</dt>
+            <dd class="rt-num">{{ order.total_price | money }}</dd>
+          </div>
+        </dl>
+
+        {%- if order.shipping_address -%}
+          <h2 class="rt-h3 rt-account__section-gap">Shipping address</h2>
+          <p class="rt-account__address">{{ order.shipping_address | format_address }}</p>
+        {%- endif -%}
+
+        {%- if order.cancelled? -%}
+          <p class="rt-form__err">This order was cancelled{% if order.cancel_reason_label %} — {{ order.cancel_reason_label }}{% endif %}.</p>
+        {%- endif -%}
+
+        <a href="{{ routes.account_url }}" class="rt-btn rt-btn--outline">Back to orders</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Order status"
+}
+{% endschema %}

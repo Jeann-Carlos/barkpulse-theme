@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#FAF7F2">
+    <link rel="canonical" href="{{ canonical_url }}">
+    {%- if request.page_type == 'password' -%}
+      {%- comment -%}
+        The platform only sends `X-Robots-Tag: nofollow` on the password gate,
+        so the gate itself could be indexed while the store is in "Opening
+        soon" mode. Keep it out of the index; the real storefront is
+        unaffected (this tag only renders on the gate).
+      {%- endcomment -%}
+      <meta name="robots" content="noindex">
+    {%- endif -%}
+
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- endif -%}
+
+    {%- liquid
+      assign internal_search_title = blank
+      assign product_browser_title = blank
+      if request.page_type == 'product'
+        assign curated_product_title = product.metafields.custom.display_title.value
+        assign product_browser_title = curated_product_title | default: product.title
+        assign product_browser_title_size = product_browser_title | size
+        if curated_product_title == blank and product_browser_title_size > 72
+          assign product_browser_title = product_browser_title | truncatewords: 7, '…'
+        endif
+      endif
+      if request.page_type == 'search'
+        if search.terms contains 'tag:bp-walk'
+          assign internal_search_title = 'Collars, leashes & harnesses'
+        elsif search.terms contains 'tag:bp-apparel'
+          assign internal_search_title = 'Apparel & style'
+        elsif search.terms contains 'tag:bp-comfort'
+          assign internal_search_title = 'Beds & comfort'
+        elsif search.terms contains 'tag:bp-feeding'
+          assign internal_search_title = 'Bowls & feeding'
+        elsif search.terms contains 'tag:bp-toys'
+          assign internal_search_title = 'Toys & enrichment'
+        elsif search.terms contains 'tag:bp-grooming'
+          assign internal_search_title = 'Grooming & care'
+        elsif search.terms contains 'tag:bp-health'
+          assign internal_search_title = 'Health & wellness'
+        elsif search.terms contains 'tag:bp-travel'
+          assign internal_search_title = 'Carriers & travel'
+        elsif search.terms contains 'tag:bp-waste'
+          assign internal_search_title = 'Waste & cleanup'
+        elsif search.terms contains '-tag:species-cat'
+          assign internal_search_title = 'Dog essentials'
+        elsif search.terms contains 'tag:species-cat'
+          assign internal_search_title = 'Cat essentials'
+        elsif search.terms == '-tag:species-bird'
+          assign internal_search_title = 'All pet products'
+        endif
+        assign keyword_search_title = search.terms
+        assign keyword_scope_title = blank
+        if search.terms contains ' AND -tag:species-cat AND -tag:species-bird'
+          assign keyword_search_title = search.terms | remove: ' AND -tag:species-cat AND -tag:species-bird'
+          assign keyword_scope_title = ' for dogs'
+        elsif search.terms contains ' AND tag:species-cat'
+          assign keyword_search_title = search.terms | remove: ' AND tag:species-cat'
+          assign keyword_scope_title = ' for cats'
+        elsif search.terms contains ' AND tag:species-bird'
+          assign keyword_search_title = search.terms | remove: ' AND tag:species-bird'
+          assign keyword_scope_title = ' for birds'
+        endif
+        assign keyword_title_prefix = keyword_search_title | slice: 0, 4
+        if keyword_scope_title != blank and keyword_search_title != blank and keyword_title_prefix != 'tag:' and keyword_title_prefix != '-tag'
+          assign internal_search_title = keyword_search_title | truncate: 64 | prepend: 'Search: ' | append: keyword_scope_title
+        endif
+      endif
+    -%}
+
+    <title>
+      {%- if request.page_type == 'password' -%}
+        Opening soon &ndash; Pet Pulse
+      {%- elsif request.page_type == 'index' -%}
+        Pet Pulse &ndash; Pet essentials for dogs, cats, and birds
+      {%- elsif request.page_type == 'collection' and collection.handle == 'all' -%}
+        All pet products &ndash; Pet Pulse
+      {%- elsif internal_search_title != blank -%}
+        {{ internal_search_title | escape }} &ndash; Pet Pulse
+      {%- elsif product_browser_title != blank -%}
+        {{ product_browser_title }} &ndash; Pet Pulse
+      {%- else -%}
+        {{ page_title | default: 'Pet Pulse' }}
+        {%- if current_tags %} &ndash; {{ current_tags | join: ', ' }}{% endif -%}
+        {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+        {%- unless page_title == blank or page_title contains shop.name or page_title contains 'Pet Pulse' %} &ndash; Pet Pulse{% endunless -%}
+      {%- endif -%}
+    </title>
+
+    {%- if request.page_type == 'product' and product.metafields.global.description_tag == blank -%}
+      <meta name="description" content="{{ product_browser_title | escape }} at Pet Pulse. Review available options and product details before ordering.">
+    {%- elsif page_description -%}
+      {%- assign meta_description = page_description -%}
+      {%- if request.page_type == 'collection' and page_description.size < 120 -%}
+        {%- comment -%}
+          Category blurbs are one-liners; extend them with the store's own
+          factual guidance so the snippet lands in the 110–158 character band.
+        {%- endcomment -%}
+        {%- assign meta_space = 158 | minus: page_description.size -%}
+        {%- if meta_space >= 95 -%}
+          {%- assign meta_description = page_description | append: ' Compare the listed options and measurements, and check the supplier details before ordering.' -%}
+        {%- elsif meta_space >= 55 -%}
+          {%- assign meta_description = page_description | append: ' Compare options and measurements before ordering.' -%}
+        {%- endif -%}
+      {%- endif -%}
+      <meta name="description" content="{{ meta_description | escape | replace: '&amp;amp;', '&amp;' }}">
+    {%- elsif request.page_type == 'collection' and collection.handle == 'all' -%}
+      {%- assign meta_description = 'Browse every product in the Pet Pulse catalogue, organized into practical categories for dogs, cats, and birds.' -%}
+      <meta name="description" content="{{ meta_description }}">
+    {%- elsif request.page_type == 'page' and page.handle == 'contact' -%}
+      {%- assign meta_description = 'Contact Pet Pulse about product options, sizing, or an order question. Send the details and we will help before you buy.' -%}
+      <meta name="description" content="{{ meta_description }}">
+    {%- elsif request.page_type == 'page' and page.title != blank -%}
+      {%- assign meta_description = page.title | append: ' at Pet Pulse. Practical pet essentials for dogs, cats, and birds, organized by need.' -%}
+      <meta name="description" content="{{ meta_description | escape }}">
+    {%- elsif request.page_type == 'search' and search.terms != blank -%}
+      {%- unless search.terms contains 'tag:' -%}
+        {%- assign meta_description = 'Products matching “' | append: search.terms | append: '” at Pet Pulse. Compare listed options, measurements, and supplier details before ordering.' -%}
+        <meta name="description" content="{{ meta_description | escape }}">
+      {%- endunless -%}
+    {%- elsif request.page_type == 'index' -%}
+      <meta name="description" content="Practical pet essentials for dogs, cats, and birds, organized by need so you can find the right category faster. Start with your pet’s everyday situation.">
+    {%- endif -%}
+
+    {%- liquid
+      assign og_type = 'website'
+      if request.page_type == 'product'
+        assign og_type = 'product'
+      elsif request.page_type == 'article'
+        assign og_type = 'article'
+      endif
+      assign og_title = page_title | default: shop.name
+      assign og_description = page_description
+      if meta_description != blank
+        assign og_description = meta_description
+      endif
+      if og_description == blank and request.page_type == 'index'
+        assign og_description = 'Practical pet essentials for dogs, cats, and birds, organized by need so you can find the right category faster. Start with your pet’s everyday situation.'
+      endif
+      assign og_image = blank
+      if request.page_type != 'product'
+        if page_image != blank
+          assign og_image = page_image
+        elsif request.page_type != 'password'
+          assign og_image = 'petpulse-home-companions.webp' | asset_url
+        endif
+      endif
+    -%}
+    <meta property="og:site_name" content="{{ shop.name | escape }}">
+    <meta property="og:type" content="{{ og_type }}">
+    <meta property="og:title" content="{{ og_title | escape }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    {%- if og_description != blank %}
+      <meta property="og:description" content="{{ og_description | escape | replace: '&amp;amp;', '&amp;' }}">
+    {%- endif %}
+    {%- if og_image != blank %}
+      <meta property="og:image" content="{{ og_image }}">
+    {%- endif %}
+    <meta name="twitter:card" content="{% if og_image != blank or request.page_type == 'product' %}summary_large_image{% else %}summary{% endif %}">
+    <meta name="twitter:title" content="{{ og_title | escape }}">
+    {%- if og_description != blank %}
+      <meta name="twitter:description" content="{{ og_description | escape | replace: '&amp;amp;', '&amp;' }}">
+    {%- endif %}
+    {%- if request.page_type == 'product' and page_image != blank %}
+      <meta name="twitter:image" content="{{ page_image }}">
+    {%- elsif og_image != blank %}
+      <meta name="twitter:image" content="{{ og_image }}">
+    {%- endif %}
+
+    {{ 'petpulse-archivo-latin-variable.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+    {% render 'rt-fonts' %}
+
+    {{ content_for_header }}
+
+    {{ 'retail.css' | asset_url | stylesheet_tag: preload: true }}
+    {% if request.page_type == 'index' %}{{ 'home-merchandising.css' | asset_url | stylesheet_tag }}{% endif %}
+    {{ 'retail-refresh.css' | asset_url | stylesheet_tag }}
+    {%- unless request.page_type == 'password' -%}
+    <script src="{{ 'header-navigation.js' | asset_url }}" defer></script>
+    <script src="{{ 'catalog-filters.js' | asset_url }}" defer></script>
+    <script src="{{ 'product-rail.js' | asset_url }}" defer></script>
+    <script src="{{ 'product-shelf.js' | asset_url }}" defer></script>
+    {% if request.page_type == 'cart' %}
+      <script src="{{ 'cart-page.js' | asset_url }}" defer></script>
+      <script src="{{ 'cart-extras.js' | asset_url }}" defer></script>
+      <script src="{{ 'cart-match-rail.js' | asset_url }}" defer></script>
+    {% endif %}
+    <script src="{{ 'bureau.js' | asset_url }}" defer></script>
+    {% if request.page_type == 'index' %}<script src="{{ 'home-hero.js' | asset_url }}" defer></script>{% endif %}
+    {% if request.page_type == 'product' %}<script src="{{ 'product-detail.js' | asset_url }}" defer></script>{% endif %}
+    <script src="{{ 'scenario-matcher.js' | asset_url }}" defer></script>
+    {% if request.page_type == 'search' %}<script src="{{ 'search-intent.js' | asset_url }}" defer></script>{% endif %}
+    <script src="{{ 'predictive-search.js' | asset_url }}" defer></script>
+    <script src="{{ 'wishlist.js' | asset_url }}" defer></script>
+    <script src="{{ 'cart-awareness.js' | asset_url }}" defer></script>
+    {%- endunless -%}
+    <noscript>
+      <style>
+        [data-cart-open], [data-wishlist-open], [data-quickview] { display: none !important; }
+      </style>
+    </noscript>
+
+    {% render 'rt-structured-data' %}
+  </head>
+
+  <body class="bp-theme template-{{ template.name | handle }}">
+    <!--
+      THESIS: Pet Pulse makes everyday pet shopping easier through clear pet/category
+      routes and a shortlist built from the visitor's selected situations.
+      FORM: User-pinned practical retail reference: PetSmart Dog Toys and Petco.
+      White shelves, pine structure, rust actions, bold Archivo UI; retain the brown
+      pulse illustration and Fraunces Pet Pulse wordmark. Pet Pulse's own imagery.
+      FIRST VIEWPORT: Search-led navigation and complete category disclosure, then a
+      connected copy/photo campaign with direct shortlist and product actions.
+      STORY: Hero → compact pet shortcuts → real product shelf → situation examples
+      → choose animal and multiple needs → review real matches and options → cart.
+      FINISH: Responsive shopping and keyboard controls work without clipping; real
+      price, availability, supplier facts, and app integrations stay authoritative.
+      Dynamic hero examples can be paused and respect reduced motion.
+    -->
+
+    {%- unless request.page_type == 'password' -%}
+      <a class="bp-skip" href="#MainContent">Skip to content</a>
+      {% section 'header' %}
+    {%- endunless -%}
+
+    <main id="MainContent" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {%- unless request.page_type == 'password' -%}
+      {% section 'footer' %}
+      {% render 'rt-cart-drawer' %}
+      {% render 'rt-wishlist-drawer' %}
+      {% render 'rt-quickview-modal' %}
+      {% render 'rt-mobile-bar' %}
+    {%- endunless -%}
+
+    <div class="visually-hidden" role="status" aria-live="polite" id="RtLiveRegion"></div>
+</body>
+</html>

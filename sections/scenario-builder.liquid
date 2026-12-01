@@ -1,0 +1,278 @@
+{%- comment -%}
+  Pet Pulse scenario builder. Visitors choose real-life situations, then the
+  section assembles a focused shopping page from the matching live collections.
+  Scenario language stays observational: it never promises a product will cure,
+  prevent, diagnose, or guarantee an outcome.
+{%- endcomment -%}
+
+{%- assign s = section.settings -%}
+
+<petpulse-scenario-builder
+  class="rt-scenarios"
+  id="scenario-builder"
+  data-scenario-builder="{{ section.id }}"
+  data-max-selected="{{ s.max_selected | default: 5 }}"
+  data-page-size="{{ s.page_size | default: 12 }}">
+  <div class="rt-wrap">
+    <header class="rt-scenarios__head">
+      <div>
+        <h2 class="rt-h2">{{ s.heading | default: 'What is happening in your pet’s day?' }}</h2>
+        {%- comment -%}
+          The default copy interpolates the max_selected setting so the promise
+          can never contradict the picker's actual limit.
+        {%- endcomment -%}
+        {%- assign builder_max = s.max_selected | default: 5 -%}
+        {%- assign builder_subheading_default = 'Search the growing situation library, choose up to ' | append: builder_max | append: ' moments, and we will group the most relevant shopping areas into one focused page.' -%}
+        <p>{{ s.subheading | default: builder_subheading_default }}</p>
+        <noscript>
+          <p class="rt-source-note">
+            Building a setup needs JavaScript. Browse the situation library below, or explore the full catalogue from the menu.
+          </p>
+        </noscript>
+        <a class="rt-textlink" style="margin-top:.6rem;" href="{{ routes.collections_url }}#SituationIndexTitle">Browse the full situation library {% render 'rt-icon', icon: 'arrow-right' %}</a>
+      </div>
+      <p class="rt-scenarios__count" data-scenario-count aria-live="polite">0 selected</p>
+    </header>
+
+    <div class="rt-scenarios__species" data-scenario-species>
+      <div class="rt-scenarios__species-copy">
+        <h3 class="rt-h3">First, who are we shopping for?</h3>
+        <p>Choose a pet so the final product shelf stays relevant. You can change this at any time.</p>
+      </div>
+      <div class="rt-scenarios__species-options" role="group" aria-label="Choose a pet">
+        <button type="button" class="rt-scenarios__species-choice" data-species-choice="dog" aria-pressed="false">
+          <img src="{{ 'petpulse-shop-dogs.webp' | asset_url }}" width="160" height="120" loading="lazy" alt="">
+          <span><strong>Dog</strong><small>Show dog-compatible matches</small></span>
+          <span class="rt-scenarios__species-check" aria-hidden="true">{% render 'rt-icon', icon: 'check' %}</span>
+        </button>
+        <button type="button" class="rt-scenarios__species-choice" data-species-choice="cat" aria-pressed="false">
+          <img src="{{ 'petpulse-shop-cats.webp' | asset_url }}" width="160" height="120" loading="lazy" alt="">
+          <span><strong>Cat</strong><small>Show cat-compatible matches</small></span>
+          <span class="rt-scenarios__species-check" aria-hidden="true">{% render 'rt-icon', icon: 'check' %}</span>
+        </button>
+        <button type="button" class="rt-scenarios__species-choice" data-species-choice="bird" aria-pressed="false">
+          <img src="{{ 'petpulse-shop-birds.webp' | asset_url }}" width="160" height="120" loading="lazy" alt="">
+          <span><strong>Bird</strong><small>Show bird-compatible matches</small></span>
+          <span class="rt-scenarios__species-check" aria-hidden="true">{% render 'rt-icon', icon: 'check' %}</span>
+        </button>
+        <button type="button" class="rt-scenarios__species-choice" data-species-choice="both" aria-pressed="false">
+          <img src="{{ 'petpulse-home-companions.webp' | asset_url }}" width="160" height="120" loading="lazy" alt="">
+          <span><strong>Dogs &amp; cats</strong><small>Keep both companion catalogues together</small></span>
+          <span class="rt-scenarios__species-check" aria-hidden="true">{% render 'rt-icon', icon: 'check' %}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="rt-scenarios__explorer" data-scenario-explorer hidden>
+
+    <div class="rt-scenarios__toolbar">
+      <label class="rt-scenarios__search">
+        <span class="visually-hidden">Search pet situations</span>
+        <span aria-hidden="true">{% render 'rt-icon', icon: 'search' %}</span>
+        <input type="search" placeholder="Try shedding, fast meals, muddy paws or car rides" data-scenario-search>
+      </label>
+
+      <div class="rt-scenarios__filters" role="group" aria-label="Filter scenarios">
+        {%- assign scenario_groups = 'All|all,Walks & travel|walks travel style,Home|meals rest cleanup,Care|grooming wellness,Play|play,Outdoors|outdoor' | split: ',' -%}
+        {%- for group in scenario_groups -%}
+          {%- assign parts = group | split: '|' -%}
+          <button type="button" class="rt-scenarios__filter{% if forloop.first %} is-active{% endif %}" data-scenario-filter="{{ parts[1] }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+            {{ parts[0] }}
+          </button>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <div class="rt-scenarios__grid" data-scenario-grid>
+      {%- for block in section.blocks -%}
+        {%- assign b = block.settings -%}
+        <button
+          type="button"
+          class="rt-scenario"
+          data-scenario
+          data-id="{{ block.id }}"
+          data-species="{{ b.species | default: 'both' }}"
+          data-group="{{ b.group }}"
+          data-collection="{{ b.collection_handle }}"
+          data-category="{{ b.category_label | escape }}"
+          data-title="{{ b.title | escape }}"
+          data-search-text="{{ b.title | append: ' ' | append: b.description | append: ' ' | append: b.category_label | downcase | escape }}"
+          aria-pressed="false"
+          {{ block.shopify_attributes }}>
+          <span class="rt-scenario__icon">{% render 'rt-icon', icon: b.icon %}</span>
+          <span class="rt-scenario__body">
+            <strong>{{ b.title }}</strong>
+            <span>{{ b.description }}</span>
+          </span>
+          <span class="rt-scenario__category">{{ b.category_label }}</span>
+          <span class="rt-scenario__check" aria-hidden="true">{% render 'rt-icon', icon: 'check' %}</span>
+        </button>
+      {%- endfor -%}
+      {%- assign bird_situations = 'b01|meals|bowl|Feeder is hard to refill|Compare feeder formats that make routine refills easier,b02|meals|bowl|Seed and water spill around the habitat|Find feeding setups designed to contain everyday scatter,b03|meals|droplet|Water dish gets dirty quickly|Compare bird-safe watering formats that are easier to monitor,b04|meals|grid|Multiple birds crowd feeding spots|Look for feeding stations with room for a shared habitat,b05|play|toy|Needs more foraging activity|Explore puzzle and foraging formats for supervised enrichment,b06|play|toy|Chewing toys wear out quickly|Compare shredding and chew formats by listed material and size,b07|play|grid|Cage needs more climbing routes|Add ladders bridges and climbing paths suited to the habitat,b08|rest|leaf|Perches offer too little variety|Compare perch shapes materials and diameters before choosing,b09|rest|leaf|Needs a steadier resting perch|Look for stable platforms and stands sized for the bird,b10|cleanup|refresh|Cage-floor cleanup takes too long|Find habitat accessories that simplify the regular cleaning routine,b11|rest|clock|Needs a quieter covered sleep setup|Compare covers tents and sheltered resting options,b12|rest|home|Nesting area feels exposed|Browse nesting formats with dimensions and placement in view,b13|grooming|droplet|Bathing setup gets messy|Compare bird-bath formats that suit the available cage space,b14|wellness|paw|Beak and nail care need better tools|Review bird-care tools and supplier guidance before use,b15|travel|carrier|Needs a secure travel setup|Compare portable cages and carriers by size and construction,b16|rest|home|Habitat needs more usable space|Compare cage and habitat dimensions before choosing,w01|outdoor|bowl|Outdoor feeder is hard to refill|Compare outdoor feeder formats and refill access,w02|outdoor|refresh|Seed scatters below the feeder|Look for feeder trays and designs that contain scatter,w03|outdoor|camera|Want a better view of visiting birds|Compare window and camera feeder formats,w04|outdoor|droplet|Outdoor birds need a water source|Compare garden bird baths and water stations,w05|outdoor|home|Need a sheltered nesting spot|Review outdoor birdhouses and nest boxes by size,w06|outdoor|shield|Squirrels get into the bird feeder|Compare feeders with squirrel-resistant features,w07|outdoor|leaf|Visiting birds need a place to perch|Compare outdoor swings and perches for visiting birds' | split: ',' -%}
+      {%- assign added_bird_situations = 'b17|play|toy|Needs more play variety in the habitat|Compare bird toys by type and listed materials,w08|outdoor|bowl|Want a feeding spot for visiting birds|Compare outdoor bird feeders by placement and refill access' | split: ',' -%}
+      {%- assign bird_situations = bird_situations | concat: added_bird_situations -%}
+      {%- for bird_situation in bird_situations -%}
+        {%- assign parts = bird_situation | split: '|' -%}
+        {%- assign bird_situation_label = 'Bird essentials' -%}
+        {%- if parts[0] contains 'w' -%}{%- assign bird_situation_label = 'Wild bird supplies' -%}{%- endif -%}
+        <button
+          type="button"
+          class="rt-scenario"
+          data-scenario
+          data-id="{{ parts[0] }}"
+          data-species="bird"
+          data-group="{{ parts[1] }}"
+          data-collection="birds"
+          data-category="{{ bird_situation_label }}"
+          data-title="{{ parts[3] | escape }}"
+          data-search-text="{{ parts[3] | append: ' ' | append: parts[4] | append: ' ' | append: bird_situation_label | downcase | escape }}"
+          aria-pressed="false">
+          <span class="rt-scenario__icon">{% render 'rt-icon', icon: parts[2] %}</span>
+          <span class="rt-scenario__body">
+            <strong>{{ parts[3] }}</strong>
+            <span>{{ parts[4] }}</span>
+          </span>
+          <span class="rt-scenario__category">{{ bird_situation_label }}</span>
+          <span class="rt-scenario__check" aria-hidden="true">{% render 'rt-icon', icon: 'check' %}</span>
+        </button>
+      {%- endfor -%}
+    </div>
+
+    <div class="rt-scenarios__empty" data-scenario-empty hidden>
+      {% render 'rt-icon', icon: 'search' %}
+      <p>No scenarios match yet. Try a broader phrase or choose another filter.</p>
+    </div>
+
+    <div class="rt-scenarios__more-wrap">
+      <p class="rt-scenarios__more-count" data-scenario-more-count aria-live="polite" hidden></p>
+      <button type="button" class="rt-btn rt-btn--outline" data-scenario-more>Show more scenarios</button>
+    </div>
+
+    <div class="rt-scenarios__selection" data-scenario-selection>
+      <div>
+        <p class="rt-scenarios__selection-title">Your selected situations</p>
+        <div class="rt-scenarios__chosen" data-scenario-chosen>
+          <span class="rt-scenarios__chosen-empty">Choose up to {{ s.max_selected | default: 5 }} situations to build your page.</span>
+        </div>
+        <p class="rt-scenarios__status" data-scenario-status aria-live="polite"></p>
+      </div>
+      <button type="button" class="rt-btn rt-btn--primary rt-btn--lg" data-scenario-build disabled>
+        Show my matched products
+        {% render 'rt-icon', icon: 'arrow-right' %}
+      </button>
+    </div>
+    </div>
+
+    <div class="rt-scenario-results" data-scenario-results hidden tabindex="-1">
+      <header class="rt-scenario-results__head">
+        <div>
+          <h3 class="rt-h2" tabindex="-1">Your everyday setup</h3>
+          <p data-scenario-summary></p>
+        </div>
+        <button type="button" class="rt-btn rt-btn--ghost" data-scenario-reset>Start over</button>
+      </header>
+
+      <p>Suggested starting picks are selected for you. Review the options and quantities, remove products, or compare alternatives before adding your setup.</p>
+      <p class="rt-shelf__status" data-scenario-results-status role="status" aria-live="polite"></p>
+      <button type="button" class="rt-btn rt-btn--outline rt-shelf__retry" data-scenario-retry hidden>Try matches again</button>
+      <div class="pp-setup-actions">
+        <button class="rt-btn rt-btn--outline" type="button" data-setup-all>Select all available</button>
+        <button class="rt-btn rt-btn--ghost" type="button" data-setup-clear>Clear products</button>
+      </div>
+      <div class="rt-scenario-results__groups">
+        {%- assign result_categories = 'collars-leads-harnesses|Collars & leashes|collar|bp-walk,apparel-style|Apparel & style|paw|bp-apparel,beds-comfort|Beds & comfort|bed|bp-comfort,bowls-feeding|Bowls & feeding|bowl|bp-feeding,toys-play|Toys & enrichment|toy|bp-toys,grooming-care|Grooming & care|brush|bp-grooming,health-wellness|Health & wellness|stethoscope|bp-health,carriers-travel|Carriers & travel|carrier|bp-travel,waste-cleanup|Waste bags & cleanup|waste|bp-waste,birds|Bird essentials|leaf|species-bird' | split: ',' -%}
+        {%- for result_category in result_categories -%}
+          {%- assign category_parts = result_category | split: '|' -%}
+          {%- assign handle = category_parts[0] -%}
+          {%- assign category_title = category_parts[1] -%}
+          {%- assign category_icon = category_parts[2] -%}
+          {%- assign category_tag = category_parts[3] -%}
+          <article class="rt-scenario-result" data-result-category="{{ handle }}" data-category-tag="{{ category_tag }}" hidden>
+            <div class="rt-scenario-result__intro">
+              <span class="rt-scenario-result__icon">{% render 'rt-icon', icon: category_icon %}</span>
+              <div>
+                <h4 class="rt-h3">{{ category_title }}</h4>
+                <p data-result-reasons></p>
+              </div>
+              <a class="rt-textlink" href="{{ routes.collections_url }}/{{ handle }}{% unless handle == 'birds' %}?filter.v.availability=1{% endunless %}">
+                Browse category {% render 'rt-icon', icon: 'arrow-right' %}
+              </a>
+            </div>
+
+            <div class="rt-grid rt-grid--scenario" style="--cols: 4;" data-result-products></div>
+
+            <div class="rt-scenario-result__pending" data-result-status hidden aria-live="polite">
+              {% render 'rt-icon', icon: 'refresh' %}
+              <p data-result-status-text></p>
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+      <div class="pp-setup-cart" data-setup-cart data-currency="{{ cart.currency.iso_code }}">
+        <div><strong data-setup-total>0 products selected</strong><p data-setup-coverage></p><p>Shipping and taxes calculated at checkout.</p><p data-setup-message role="status" aria-live="polite"></p></div>
+        <button type="button" class="rt-btn rt-btn--primary rt-btn--lg" data-setup-add disabled>Add selected to cart</button>
+        <a class="rt-textlink" href="{{ routes.cart_url }}">View cart {% render 'rt-icon', icon: 'arrow-right' %}</a>
+      </div>
+    </div>
+  </div>
+</petpulse-scenario-builder>
+<script src="{{ 'scenario-cart.js' | asset_url }}" defer></script>
+
+<script src="{{ 'scenario-builder.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Scenario builder",
+  "max_blocks": 50,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What is happening in your pet’s day?" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Search the growing situation library, choose up to five moments, and we will group the most relevant shopping areas into one focused page." },
+    { "type": "range", "id": "max_selected", "label": "Maximum selected scenarios", "min": 1, "max": 8, "step": 1, "default": 5 },
+    { "type": "range", "id": "page_size", "label": "Scenarios shown at once", "min": 6, "max": 18, "step": 3, "default": 12 }
+  ],
+  "blocks": [
+    {
+      "type": "scenario",
+      "name": "Scenario",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Situation", "default": "Pulls through every walk" },
+        { "type": "textarea", "id": "description", "label": "Description", "default": "Find walking gear organized for more controlled everyday outings." },
+        { "type": "select", "id": "species", "label": "Pet compatibility", "default": "both", "options": [
+          { "value": "both", "label": "Dogs and cats" }, { "value": "dog", "label": "Dogs" }, { "value": "cat", "label": "Cats" }, { "value": "bird", "label": "Birds" }
+        ]},
+        { "type": "select", "id": "group", "label": "Filter group", "default": "walks", "options": [
+          { "value": "walks", "label": "Walks" }, { "value": "travel", "label": "Travel" },
+          { "value": "meals", "label": "Meals" }, { "value": "rest", "label": "Rest" },
+          { "value": "grooming", "label": "Grooming" }, { "value": "cleanup", "label": "Cleanup" },
+          { "value": "play", "label": "Play" }, { "value": "wellness", "label": "Wellness" },
+          { "value": "style", "label": "Style" }
+        ]},
+        { "type": "select", "id": "collection_handle", "label": "Matching category", "default": "collars-leads-harnesses", "options": [
+          { "value": "collars-leads-harnesses", "label": "Collars & leashes" },
+          { "value": "apparel-style", "label": "Apparel & style" },
+          { "value": "beds-comfort", "label": "Beds & comfort" },
+          { "value": "bowls-feeding", "label": "Bowls & feeding" },
+          { "value": "toys-play", "label": "Toys & enrichment" },
+          { "value": "grooming-care", "label": "Grooming & care" },
+          { "value": "health-wellness", "label": "Health & wellness" },
+          { "value": "carriers-travel", "label": "Carriers & travel" },
+          { "value": "waste-cleanup", "label": "Waste bags & cleanup" }
+        ]},
+        { "type": "text", "id": "category_label", "label": "Category label", "default": "Collars & leashes" },
+        { "type": "select", "id": "icon", "label": "Icon", "default": "paw", "options": [
+          { "value": "paw", "label": "Paw" }, { "value": "collar", "label": "Collar" },
+          { "value": "leash", "label": "Leash" }, { "value": "bed", "label": "Bed" },
+          { "value": "bowl", "label": "Bowl" }, { "value": "toy", "label": "Toy" },
+          { "value": "brush", "label": "Brush" }, { "value": "droplet", "label": "Droplet" },
+          { "value": "carrier", "label": "Carrier" }, { "value": "truck", "label": "Car or travel" },
+          { "value": "clock", "label": "Time or routine" }, { "value": "sparkle", "label": "Weather or shine" },
+          { "value": "shield", "label": "Shield" }, { "value": "heart", "label": "Heart" },
+          { "value": "stethoscope", "label": "Wellness" }, { "value": "waste", "label": "Cleanup" },
+          { "value": "home", "label": "Home" }
+        ]}
+      ]
+    }
+  ],
+  "presets": [{ "name": "Scenario builder" }]
+}
+{% endschema %}

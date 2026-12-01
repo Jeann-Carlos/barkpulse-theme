@@ -1,0 +1,113 @@
+{%- comment -%}
+  Cart drawer. Renders the real cart on first paint and re-renders from
+  /cart.js after every change. The previous version displayed two invented
+  products and a fixed $64.94 subtotal no matter what was in the cart.
+{%- endcomment -%}
+
+<div class="rt-drawer" id="RtCartDrawer" role="dialog" aria-modal="true" aria-labelledby="RtCartTitle" aria-hidden="true"
+     data-money-format="{{ shop.money_format | escape }}">
+  <div class="rt-drawer__scrim" data-overlay-close></div>
+
+  <div class="rt-drawer__panel">
+    <div class="rt-drawer__head">
+      <h2 class="rt-h3" id="RtCartTitle">Your cart</h2>
+      <button type="button" class="rt-drawer__close" data-overlay-close aria-label="Close cart" data-autofocus>
+        {% render 'rt-icon', icon: 'close' %}
+      </button>
+    </div>
+
+    <p class="rt-summary__note" data-cart-recovery role="status" hidden>Your cart could not refresh. <a class="rt-textlink" href="{{ routes.cart_url }}">Reload your cart</a> to review current quantities.</p>
+    <div class="rt-drawer__body" data-cart-body aria-live="polite">
+      {%- if cart.item_count > 0 -%}
+        {%- for item in cart.items -%}
+          {%- assign item_display_title = item.product.metafields.custom.display_title | default: item.product.title -%}
+          <div class="rt-line" data-line="{{ forloop.index }}" data-line-key="{{ item.key | escape }}" data-line-quantity="{{ item.quantity }}">
+            <a class="rt-line__media" href="{{ item.url }}" aria-label="View {{ item_display_title | escape }}">
+              {%- if item.image -%}
+                {{ item.image | image_url: width: 160 | image_tag: loading: 'lazy', alt: item_display_title }}
+              {%- endif -%}
+            </a>
+            <div>
+              <h3 class="rt-line__title"><a href="{{ item.url }}">{{ item_display_title }}</a></h3>
+              {%- if item.options_with_values.size > 0 -%}
+                <p class="rt-line__opts">
+                  {%- assign rendered_option_count = 0 -%}
+                  {%- for option in item.options_with_values -%}
+                    {%- assign option_label = option.name | capitalize -%}
+                    {%- assign option_name_down = option.name | downcase -%}
+                    {%- assign option_value_key = option.value | downcase | remove: ' ' | remove: '-' -%}
+                    {%- if option_name_down == 'title' and option_value_key == 'defaulttitle' -%}
+                      {%- continue -%}
+                    {%- endif -%}
+                    {%- if option_name_down == 'specifications' or option_name_down == 'specification' -%}
+                      {%- assign option_label = 'Pack option' -%}
+                    {%- elsif option_name_down == 'quantity' -%}
+                      {%- assign option_label = 'Pack quantity' -%}
+                    {%- elsif option_name_down == 'style' -%}
+                      {%- assign recognized_colors = 'black,white,red,blue,green,pink,purple,yellow,orange,brown,grey,gray,beige,navy,teal,gold,silver,khaki,rose,coffee,mint' | split: ',' -%}
+                      {%- assign option_value_down = option.value | downcase | strip -%}
+                      {%- if recognized_colors contains option_value_down -%}{%- assign option_label = 'Color' -%}{%- endif -%}
+                    {%- endif -%}
+                    {%- if rendered_option_count > 0 %} &middot; {% endif -%}
+                    {{ option_label }}: {{ option.value }}
+                    {%- assign rendered_option_count = rendered_option_count | plus: 1 -%}
+                  {%- endfor -%}
+                </p>
+              {%- endif -%}
+              {%- capture visible_properties -%}
+                {%- for property in item.properties -%}
+                  {%- assign property_first_character = property.first | slice: 0, 1 -%}
+                  {%- if property_first_character != '_' and property.last != blank -%}
+                    <li><strong>{{ property.first | escape }}:</strong> {{ property.last | escape }}</li>
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endcapture -%}
+              {%- if visible_properties != blank -%}
+                <ul class="rt-line__properties" aria-label="Product details">{{ visible_properties }}</ul>
+              {%- endif -%}
+              <div class="rt-line__controls">
+                <div class="rt-qty">
+                  <button type="button" data-line-step="-1" aria-label="Decrease quantity of {{ item_display_title | escape }}">{% render 'rt-icon', icon: 'minus' %}</button>
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="{{ item.quantity }}" data-line-qty aria-label="Quantity of {{ item_display_title | escape }}">
+                  <button type="button" data-line-step="1" aria-label="Increase quantity of {{ item_display_title | escape }}">{% render 'rt-icon', icon: 'plus' %}</button>
+                </div>
+                <button type="button" class="rt-line__remove" data-line-remove>Remove</button>
+              </div>
+            </div>
+            <div class="rt-line__total rt-num">
+              <span data-line-total>{{ item.final_line_price | money }}</span>
+              <span class="rt-line__unit" data-line-unit{% if item.quantity == 1 %} hidden{% endif %}>{{ item.final_price | money }} each</span>
+            </div>
+          </div>
+        {%- endfor -%}
+      {%- else -%}
+        <div class="rt-empty" style="border:0;background:transparent;padding:3rem 0;">
+          {% render 'rt-icon', icon: 'cart' %}
+          <h3 class="rt-h3">Your cart is empty</h3>
+          <p>Start with your pet or build a setup around an everyday situation.</p>
+          <div class="rt-empty__actions">
+            <a class="rt-btn rt-btn--primary" href="{{ routes.collections_url }}">Browse categories</a>
+            <a class="rt-btn rt-btn--outline" href="{{ routes.root_url }}#scenario-builder">Build a setup</a>
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="rt-drawer__foot" data-cart-foot {% if cart.item_count == 0 %}hidden{% endif %}>
+      <h3 class="rt-summary__title">Order summary</h3>
+      <div class="rt-summary__row rt-summary__row--total" style="border-top:0;padding-top:0;">
+        <span>Subtotal</span>
+        <span class="rt-num" data-cart-subtotal>{{ cart.total_price | money }}</span>
+      </div>
+      <p class="rt-summary__note">Taxes and delivery calculated at checkout.</p>
+      <p class="rt-summary__review">Review each option and quantity before continuing.</p>
+
+      <form action="{{ routes.cart_url }}" method="post">
+        <button type="submit" name="checkout" class="rt-btn rt-btn--primary rt-btn--lg rt-btn--block" data-cart-drawer-checkout>
+          {% render 'rt-icon', icon: 'lock' %} Checkout
+        </button>
+      </form>
+      <a class="rt-btn rt-btn--ghost rt-btn--block" href="{{ routes.cart_url }}">View full cart</a>
+    </div>
+  </div>
+</div>

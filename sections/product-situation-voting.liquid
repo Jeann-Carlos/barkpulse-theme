@@ -1,0 +1,55 @@
+<section
+  class="rt-fit-vote rt-sec"
+  data-product-situation-voting
+  data-section-id="{{ section.id }}"
+  data-limit="{{ section.settings.limit | default: 6 }}"
+  data-feedback-endpoint="{{ section.settings.feedback_endpoint | escape }}"
+>
+  <div class="rt-wrap">
+    <div class="rt-fit-vote__layout">
+      <header class="rt-fit-vote__intro">
+        <h2 class="rt-h2">{{ section.settings.heading | default: 'Where does this product fit?' }}</h2>
+        <p>{{ section.settings.text | default: 'Does this product help with these situations? Your answers refine the recommendations you see.' }}</p>
+        <p class="rt-fit-vote__privacy">Your votes personalize suggestions on this device only. They are not shared with other shoppers. You can change or clear them anytime.</p>
+      </header>
+
+      <div class="rt-fit-vote__panel">
+        <div class="rt-fit-vote__panel-head" data-fit-panel-head hidden>
+          <p><strong data-fit-count>0</strong> of <span data-fit-total>0</span> <span data-fit-noun>situations</span> reviewed</p>
+          <button type="button" class="rt-fit-vote__clear" data-fit-clear hidden>Clear my votes</button>
+        </div>
+        <div class="rt-fit-vote__loading" data-fit-loading aria-live="polite">Finding the closest situations…</div>
+        <div class="rt-fit-vote__list" data-fit-list hidden></div>
+        <div class="rt-fit-vote__add" data-fit-add hidden>
+          <label for="FitAdd-{{ section.id }}">Missing a situation this product helps with?</label>
+          <div class="rt-fit-vote__add-controls">
+            <select id="FitAdd-{{ section.id }}" data-fit-select>
+              <option value="">Choose a situation</option>
+            </select>
+            <button type="button" class="rt-btn rt-btn--outline" data-fit-add-button disabled>Add situation</button>
+          </div>
+        </div>
+        <p class="rt-fit-vote__status" data-fit-status role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" data-fit-product>
+    {{ product | json }}
+  </script>
+</section>
+
+<script src="{{ 'product-situation-voting.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Situation voting",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Where does this product fit?" },
+    { "type": "textarea", "id": "text", "label": "Introduction", "default": "Tell us whether this product belongs in the situations below. Your answers refine the recommendations you see." },
+    { "type": "range", "id": "limit", "label": "Situations shown", "min": 3, "max": 8, "step": 1, "default": 6 },
+    { "type": "text", "id": "feedback_endpoint", "label": "Optional app-proxy endpoint", "info": "Leave blank for on-device personalization. Add a same-store app-proxy path later to aggregate anonymous votes." }
+  ],
+  "presets": [{ "name": "Situation voting" }]
+}
+{% endschema %}

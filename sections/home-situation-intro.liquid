@@ -1,0 +1,63 @@
+<section class="rt-sec pp-situation-intro" aria-labelledby="SituationIntroHeading-{{ section.id }}">
+  <div class="rt-wrap">
+    <div class="pp-situation-intro__lead">
+      <h2 class="rt-h2" id="SituationIntroHeading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      <p>{{ section.settings.subheading | escape }}</p>
+    </div>
+
+    <div class="pp-situation-intro__gallery" aria-label="Explore example situations">
+      <a class="pp-situation-story" href="#scenario-builder" data-scenario-jump="walks">
+        <img src="{{ 'petpulse-situation-walks.webp' | asset_url }}" width="1200" height="900" loading="lazy" alt="A dog getting ready for a walk at the front door">
+        <span class="pp-situation-story__shade" aria-hidden="true"></span>
+        <span class="pp-situation-story__copy">
+          <strong>Walks get chaotic</strong>
+          <span>Explore walking situations {% render 'rt-icon', icon: 'arrow-right' %}</span>
+        </span>
+      </a>
+
+      <a class="pp-situation-story" href="#scenario-builder" data-scenario-jump="meals">
+        <img src="{{ 'petpulse-situation-meals.webp' | asset_url }}" width="1200" height="900" loading="lazy" alt="A tabby cat waiting beside its food bowl">
+        <span class="pp-situation-story__shade" aria-hidden="true"></span>
+        <span class="pp-situation-story__copy">
+          <strong>Mealtime moves too fast</strong>
+          <span>Explore feeding situations {% render 'rt-icon', icon: 'arrow-right' %}</span>
+        </span>
+      </a>
+
+      <a class="pp-situation-story" href="#scenario-builder" data-scenario-jump="rest">
+        <img src="{{ 'petpulse-situation-rest.webp' | asset_url }}" width="1200" height="900" loading="lazy" alt="An older golden retriever settling onto a soft bed">
+        <span class="pp-situation-story__shade" aria-hidden="true"></span>
+        <span class="pp-situation-story__copy">
+          <strong>Rest needs a better setup</strong>
+          <span>Explore comfort situations {% render 'rt-icon', icon: 'arrow-right' %}</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const section = document.getElementById('shopify-section-{{ section.id }}');
+    if (!section || section.dataset.situationIntroReady === 'true') return;
+    section.dataset.situationIntroReady = 'true';
+    section.querySelectorAll('[data-scenario-jump]').forEach((link) => {
+      link.addEventListener('click', () => {
+        window.requestAnimationFrame(() => {
+          document.querySelector(`[data-scenario-filter="${link.dataset.scenarioJump}"]`)?.click();
+        });
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Situation introduction",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Built for a thousand everyday moments" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "A category tells you what a product is. A situation tells us why you are here. Our growing library maps everyday moments to relevant shopping areas." }
+  ],
+  "presets": [{ "name": "Situation introduction" }]
+}
+{% endschema %}

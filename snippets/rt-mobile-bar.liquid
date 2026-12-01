@@ -1,0 +1,40 @@
+{%- comment -%}
+  Mobile bottom navigation. Hidden on product pages, where the sticky
+  add-to-cart bar occupies the same thumb zone and outranks it.
+{%- endcomment -%}
+
+<nav class="rt-mobile-bar" aria-label="Primary">
+  <a href="{{ routes.root_url }}" class="rt-mobile-bar__item" {% if template.name == 'index' %}aria-current="page"{% endif %}>
+    {% render 'rt-icon', icon: 'home' %}
+    <span>Home</span>
+  </a>
+
+  <a href="{{ routes.collections_url }}" class="rt-mobile-bar__item" {% if template.name == 'list-collections' or template.name == 'collection' %}aria-current="page"{% endif %}>
+    {% render 'rt-icon', icon: 'grid' %}
+    <span>Shop</span>
+  </a>
+
+  <a href="{{ routes.root_url }}#scenario-builder" class="rt-mobile-bar__item">
+    {% render 'rt-icon', icon: 'sparkle' %}
+    <span>Setups</span>
+  </a>
+
+  <a href="{{ routes.search_url }}" class="rt-mobile-bar__item" {% if template.name == 'search' %}aria-current="page"{% endif %}>
+    {% render 'rt-icon', icon: 'search' %}
+    <span>Search</span>
+  </a>
+
+  <button type="button" class="rt-mobile-bar__item" data-cart-open aria-label="Open cart, {{ cart.item_count }} item{{ cart.item_count | pluralize: '', 's' }}">
+    {% render 'rt-icon', icon: 'cart' %}
+    <span>Cart</span>
+    <span class="rt-mobile-bar__count rt-num" data-cart-count data-count="{{ cart.item_count }}">{{ cart.item_count }}</span>
+  </button>
+
+  <noscript>
+    <a href="{{ routes.cart_url }}" class="rt-mobile-bar__item">
+      {% render 'rt-icon', icon: 'cart' %}
+      <span>Cart</span>
+      <span class="rt-mobile-bar__count rt-num">{{ cart.item_count }}</span>
+    </a>
+  </noscript>
+</nav>

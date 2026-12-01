@@ -1,0 +1,90 @@
+{%- comment -%}
+  Canonical category directory. Visitors choose a pet scope first, then use
+  the category system designed for that catalogue.
+{%- endcomment -%}
+
+{%- assign s = section.settings -%}
+{%- liquid
+  assign category_handles = 'collars-leads-harnesses,apparel-style,beds-comfort,bowls-feeding,toys-play,grooming-care,health-wellness,carriers-travel,waste-cleanup,birds' | split: ','
+  assign category_labels = 'Collars & leashes,Apparel & style,Beds & comfort,Bowls & feeding,Toys & enrichment,Grooming & care,Health & wellness,Carriers & travel,Waste bags & cleanup,Bird essentials' | split: ','
+  assign category_icons = 'collar,paw,bed,bowl,toy,brush,stethoscope,carrier,waste,bird' | split: ','
+  assign category_assets = 'petpulse-category-collars-leashes.webp,petpulse-category-apparel-style.webp,petpulse-category-beds-comfort.webp,petpulse-category-bowls-feeding.webp,petpulse-category-toys-play.webp,petpulse-category-grooming-care.webp,petpulse-category-health-wellness.webp,petpulse-category-carriers-travel.webp,petpulse-category-waste-cleanup.webp,petpulse-shop-birds.webp' | split: ','
+-%}
+
+<div class="rt">
+  <section class="rt-sec">
+    <div class="rt-wrap">
+      <header class="rt-directory__head">
+        <div>
+          <h1 class="rt-h1">{{ s.heading | default: 'Shop by category' }}</h1>
+          <p>{{ s.subheading | default: 'Start with your pet, then choose the practical category that fits what you need.' }}</p>
+        </div>
+        <div class="rt-directory__summary" aria-label="Catalogue summary">
+          <span><strong class="rt-num">{{ category_handles.size }}</strong> categories</span>
+          <span><strong class="rt-num">{{ collections['all'].products_count }}</strong> products</span>
+        </div>
+      </header>
+
+      <div class="rt-directory__controls">
+        {% render 'rt-pet-scope', collection_url: collections['all'].url, active_scope: 'all' %}
+
+        <div class="rt-directory__finder">
+          <petpulse-search class="rt-search rt-directory__search">
+            <form action="{{ routes.search_url }}" method="get" role="search">
+              <label class="visually-hidden" for="DirectorySearch">Search the catalogue</label>
+              <span class="rt-search__icon">{% render 'rt-icon', icon: 'search' %}</span>
+              <input id="DirectorySearch" class="rt-search__input" type="search" name="q"
+                placeholder="Search by product or problem to solve" autocomplete="off"
+                role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="DirectoryPredictiveResults">
+              <input type="hidden" name="type" value="product">
+              <input type="hidden" name="options[prefix]" value="last">
+              <input type="hidden" name="options[unavailable_products]" value="hide">
+              <button type="submit" class="rt-btn rt-btn--primary rt-search__go">Search</button>
+            </form>
+            <div id="DirectoryPredictiveResults" class="rt-predictive" data-predictive-results hidden></div>
+          </petpulse-search>
+          <div class="rt-directory__needs" aria-label="Popular searches">
+            <span>Popular needs</span>
+            <a href="{{ routes.search_url }}?q=shedding&type=product&options[unavailable_products]=hide">Shedding</a>
+            <a href="{{ routes.search_url }}?q=pulling+on+walks&type=product&options[unavailable_products]=hide">Pulling on walks</a>
+            <a href="{{ routes.search_url }}?q=eats+too+fast&type=product&options[unavailable_products]=hide">Fast eating</a>
+            <a href="{{ routes.search_url }}?q=anxious+in+the+car&type=product&options[unavailable_products]=hide">Car travel</a>
+            <a href="{{ routes.search_url }}?q=trouble+sleeping&type=product&options[unavailable_products]=hide">Trouble settling</a>
+            <a href="#SituationIndexTitle">All 50 situations</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="rt-cats rt-cats--ten">
+        {%- for category_handle in category_handles -%}
+          {%- liquid
+            assign category_index = forloop.index0
+            assign category_collection = collections[category_handle]
+            assign category_label = category_labels[category_index]
+            assign category_icon = category_icons[category_index]
+            assign category_asset = category_assets[category_index]
+          -%}
+          {% render 'rt-collection-tile', collection: category_collection, label: category_label, icon: category_icon, asset_name: category_asset %}
+        {%- endfor -%}
+      </div>
+
+      <div class="rt-directory__action">
+        <a class="rt-btn rt-btn--outline" href="{{ collections['all'].url | default: '/collections/all' }}">
+          Browse every product {% render 'rt-icon', icon: 'arrow-right' %}
+        </a>
+      </div>
+
+      {% render 'rt-situation-index' %}
+    </div>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "Collections list",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shop by category" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Every product is organized into one practical category, so the catalogue stays easy to browse as it grows." }
+  ]
+}
+{% endschema %}

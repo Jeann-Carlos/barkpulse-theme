@@ -1,0 +1,96 @@
+{%- comment -%}Real alternatives ranked by pet, product evidence and device-local situation votes.{%- endcomment -%}
+
+{%- liquid
+  assign recommendation_collection = blank
+  if product.tags contains 'species-bird'
+    assign recommendation_collection = collections['birds']
+  endif
+  for tag in product.tags
+    if recommendation_collection != blank
+      break
+    endif
+    case tag
+      when 'bp-walk'
+        assign recommendation_collection = collections['collars-leads-harnesses']
+      when 'bp-comfort'
+        assign recommendation_collection = collections['beds-comfort']
+      when 'bp-feeding'
+        assign recommendation_collection = collections['bowls-feeding']
+      when 'bp-toys'
+        assign recommendation_collection = collections['toys-play']
+      when 'bp-grooming'
+        assign recommendation_collection = collections['grooming-care']
+      when 'bp-health'
+        assign recommendation_collection = collections['health-wellness']
+      when 'bp-travel'
+        assign recommendation_collection = collections['carriers-travel']
+      when 'bp-waste'
+        assign recommendation_collection = collections['waste-cleanup']
+      when 'bp-apparel'
+        assign recommendation_collection = collections['apparel-style']
+    endcase
+  endfor
+  if recommendation_collection == blank
+    assign recommendation_collection = product.collections.first
+  endif
+-%}
+
+<span class="rt-recommendations__sentinel" data-recommendation-sentinel aria-hidden="true"></span>
+<product-recommendations
+  class="rt-recommendations"
+  data-product-recommendations="{{ section.id }}"
+  data-collection="{{ recommendation_collection.handle }}"
+  data-collection-count="{{ recommendation_collection.products_count | default: 0 }}"
+  data-limit="{{ section.settings.limit }}"
+  hidden>
+  <script type="application/json" data-current-product>
+    {
+      "handle": {{ product.handle | json }},
+      "title": {{ product.title | json | replace: '<', '\u003c' }},
+      "product_type": {{ product.type | json | replace: '<', '\u003c' }},
+      "tags": {{ product.tags | json | replace: '<', '\u003c' }},
+      "body_html": {{ product.description | json | replace: '<', '\u003c' }},
+      "variants": [{ "available": {{ product.available | json }} }]
+    }
+  </script>
+  <section class="rt-sec" aria-labelledby="RecommendationsHeading-{{ section.id }}">
+    <div class="rt-wrap">
+      <div class="rt-sechead">
+        <div class="rt-sechead__text">
+          <h2 class="rt-h2" id="RecommendationsHeading-{{ section.id }}" tabindex="-1">{{ section.settings.heading }}</h2>
+          {%- if section.settings.text != blank -%}<p>{{ section.settings.text }}</p>{%- endif -%}
+        </div>
+        {%- if recommendation_collection != blank -%}
+          <a class="rt-textlink" href="{{ recommendation_collection.url }}">Browse the category {% render 'rt-icon', icon: 'arrow-right' %}</a>
+        {%- else -%}
+          <a class="rt-textlink" href="{{ routes.all_products_collection_url }}">Browse the catalogue {% render 'rt-icon', icon: 'arrow-right' %}</a>
+        {%- endif -%}
+      </div>
+      <petpulse-product-rail class="pp-product-rail" role="region" aria-labelledby="RecommendationsHeading-{{ section.id }}">
+        <div class="rt-grid rt-grid--rail" id="RecommendationProducts-{{ section.id }}" data-recommendation-grid data-product-rail-track aria-describedby="RecommendationsHelp-{{ section.id }}"></div>
+        <p class="visually-hidden" id="RecommendationsHelp-{{ section.id }}">When this shelf scrolls, focus it and use left and right arrow keys. Home and End move to the first and last products.</p>
+        <div class="pp-product-rail__controls" data-product-rail-controls hidden>
+          <span class="pp-product-rail__position rt-num" data-product-rail-position role="status" aria-live="polite" aria-atomic="true"></span>
+          <button type="button" class="pp-product-rail__button" data-product-rail-previous aria-label="Previous product alternatives" aria-controls="RecommendationProducts-{{ section.id }}">{% render 'rt-icon', icon: 'chevron-left' %}</button>
+          <button type="button" class="pp-product-rail__button" data-product-rail-next aria-label="Next product alternatives" aria-controls="RecommendationProducts-{{ section.id }}">{% render 'rt-icon', icon: 'chevron-right' %}</button>
+        </div>
+      </petpulse-product-rail>
+      <p class="rt-recommendations__empty" data-recommendation-empty hidden>No situation-matched alternatives for your current votes. Change a vote above to compare other options.</p>
+      <p class="rt-shelf__status" data-recommendation-status role="status" aria-live="polite"></p>
+      <button type="button" class="rt-btn rt-btn--outline rt-shelf__retry" data-recommendation-retry hidden>Try again</button>
+    </div>
+  </section>
+</product-recommendations>
+
+<script src="{{ 'product-recommendations.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Product recommendations",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Similar essentials worth comparing" },
+    { "type": "textarea", "id": "text", "label": "Supporting text", "default": "Alternatives matched to the same everyday situations." },
+    { "type": "range", "id": "limit", "label": "Products", "min": 2, "max": 8, "step": 1, "default": 4 }
+  ]
+}
+{% endschema %}

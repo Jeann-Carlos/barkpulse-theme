@@ -1,0 +1,46 @@
+{%- comment -%}
+  Keep the selected pet when the header opens a canonical category. Shopify
+  search provides shareable, server-rendered species + category results.
+  Unknown/custom menu links are left alone.
+{%- endcomment -%}
+{%- liquid
+  assign scoped_url = base_url
+  assign category_tag = blank
+  case handle
+    when 'collars-leads-harnesses'
+      assign category_tag = 'bp-walk'
+    when 'apparel-style'
+      assign category_tag = 'bp-apparel'
+    when 'beds-comfort'
+      assign category_tag = 'bp-comfort'
+    when 'bowls-feeding'
+      assign category_tag = 'bp-feeding'
+    when 'toys-play'
+      assign category_tag = 'bp-toys'
+    when 'grooming-care'
+      assign category_tag = 'bp-grooming'
+    when 'health-wellness'
+      assign category_tag = 'bp-health'
+    when 'carriers-travel'
+      assign category_tag = 'bp-travel'
+    when 'waste-cleanup'
+      assign category_tag = 'bp-waste'
+  endcase
+
+  if scope == 'cat' or scope == 'dog'
+    assign scoped_query = blank
+    if scope == 'cat'
+      assign scoped_query = 'tag:species-cat'
+    else
+      assign scoped_query = '-tag:species-cat AND -tag:species-bird'
+    endif
+    if category_tag != blank
+      assign scoped_query = 'tag:' | append: category_tag | append: ' AND ' | append: scoped_query
+    endif
+    if category_tag != blank or handle == 'all'
+      assign encoded_query = scoped_query | url_encode
+      assign scoped_url = routes.search_url | append: '?type=product&options%5Bunavailable_products%5D=hide&q=' | append: encoded_query
+    endif
+  endif
+  echo scoped_url
+-%}

@@ -1,0 +1,417 @@
+{%- liquid
+  assign s = section.settings
+  assign sort_by = search.sort_by | default: search.default_sort_by
+  assign active_count = 0
+  for filter in search.filters
+    assign active_count = active_count | plus: filter.active_values.size
+    if filter.type == 'price_range'
+      if filter.min_value.value != nil or filter.max_value.value != nil
+        assign active_count = active_count | plus: 1
+      endif
+    endif
+  endfor
+
+  assign pet_scope = 'all'
+  if search.terms == 'tag:species-bird'
+    assign pet_scope = 'bird'
+  elsif search.terms contains '-tag:species-cat'
+    assign pet_scope = 'dog'
+  elsif search.terms contains 'tag:species-cat'
+    assign pet_scope = 'cat'
+  endif
+
+  assign scoped_category_tag = blank
+  assign scoped_category_title = blank
+  assign scoped_category_handle = blank
+  assign scoped_collection_url = collections['all'].url | default: '/collections/all'
+  if search.terms contains 'tag:bp-walk'
+    assign scoped_category_tag = 'bp-walk'
+    assign scoped_category_title = 'Collars, leashes & harnesses'
+    assign scoped_category_handle = 'collars-leads-harnesses'
+    assign scoped_collection_url = collections['collars-leads-harnesses'].url
+  elsif search.terms contains 'tag:bp-apparel'
+    assign scoped_category_tag = 'bp-apparel'
+    assign scoped_category_title = 'Apparel & style'
+    assign scoped_category_handle = 'apparel-style'
+    assign scoped_collection_url = collections['apparel-style'].url
+  elsif search.terms contains 'tag:bp-comfort'
+    assign scoped_category_tag = 'bp-comfort'
+    assign scoped_category_title = 'Beds & comfort'
+    assign scoped_category_handle = 'beds-comfort'
+    assign scoped_collection_url = collections['beds-comfort'].url
+  elsif search.terms contains 'tag:bp-feeding'
+    assign scoped_category_tag = 'bp-feeding'
+    assign scoped_category_title = 'Bowls & feeding'
+    assign scoped_category_handle = 'bowls-feeding'
+    assign scoped_collection_url = collections['bowls-feeding'].url
+  elsif search.terms contains 'tag:bp-toys'
+    assign scoped_category_tag = 'bp-toys'
+    assign scoped_category_title = 'Toys & enrichment'
+    assign scoped_category_handle = 'toys-play'
+    assign scoped_collection_url = collections['toys-play'].url
+  elsif search.terms contains 'tag:bp-grooming'
+    assign scoped_category_tag = 'bp-grooming'
+    assign scoped_category_title = 'Grooming & care'
+    assign scoped_category_handle = 'grooming-care'
+    assign scoped_collection_url = collections['grooming-care'].url
+  elsif search.terms contains 'tag:bp-health'
+    assign scoped_category_tag = 'bp-health'
+    assign scoped_category_title = 'Health & wellness'
+    assign scoped_category_handle = 'health-wellness'
+    assign scoped_collection_url = collections['health-wellness'].url
+  elsif search.terms contains 'tag:bp-travel'
+    assign scoped_category_tag = 'bp-travel'
+    assign scoped_category_title = 'Carriers & travel'
+    assign scoped_category_handle = 'carriers-travel'
+    assign scoped_collection_url = collections['carriers-travel'].url
+  elsif search.terms contains 'tag:bp-waste'
+    assign scoped_category_tag = 'bp-waste'
+    assign scoped_category_title = 'Waste & cleanup'
+    assign scoped_category_handle = 'waste-cleanup'
+    assign scoped_collection_url = collections['waste-cleanup'].url
+  endif
+
+  assign is_pet_scope_search = false
+  if search.terms contains 'tag:species-cat' or search.terms == 'tag:species-bird' or search.terms == '-tag:species-bird' or scoped_category_tag != blank
+    assign is_pet_scope_search = true
+  endif
+
+  assign search_heading = 'Find the right pet essential'
+  assign search_description = 'Search by product, category, pet, or the everyday problem you are trying to solve.'
+  assign search_input_value = search.terms
+  assign is_bird_routed_search = false
+  assign bird_route_intent = blank
+  if search.terms contains 'tag:species-bird AND '
+    assign is_bird_routed_search = true
+    assign pet_scope = 'bird'
+    assign search_input_value = search.terms | remove: 'tag:species-bird AND '
+    assign search_heading = 'Outdoor bird supplies'
+    assign search_description = 'Explore feeders, birdhouses, and water stations. Check each listing for delivery availability.'
+    case search_input_value
+      when 'outdoor feeder'
+        assign bird_route_intent = 'w01'
+      when 'bird bath'
+        assign bird_route_intent = 'w04'
+      when 'birdhouse'
+        assign bird_route_intent = 'w05'
+      when 'window feeder'
+        assign bird_route_intent = 'w03'
+    endcase
+  endif
+  assign keyword_query = search.terms
+  if search.terms contains ' AND -tag:species-cat AND -tag:species-bird'
+    assign keyword_query = search.terms | remove: ' AND -tag:species-cat AND -tag:species-bird'
+    assign pet_scope = 'dog'
+  elsif search.terms contains ' AND tag:species-cat'
+    assign keyword_query = search.terms | remove: ' AND tag:species-cat'
+    assign pet_scope = 'cat'
+  elsif search.terms contains ' AND tag:species-bird'
+    assign keyword_query = search.terms | remove: ' AND tag:species-bird'
+    assign pet_scope = 'bird'
+  endif
+  unless is_pet_scope_search or search.terms contains 'tag:'
+    if search.performed and search.terms != blank
+      assign search_heading = 'Results for “' | append: search.terms | append: '”'
+      assign search_description = 'Compare the matching products, then narrow by pet, availability, or price.'
+    endif
+  endunless
+  assign keyword_prefix = keyword_query | slice: 0, 4
+  assign is_keyword_pet_search = false
+  if keyword_query != blank and keyword_prefix != 'tag:' and keyword_prefix != '-tag' and is_bird_routed_search == false
+    assign is_keyword_pet_search = true
+    assign search_input_value = keyword_query
+    assign is_pet_scope_search = false
+    assign dog_keyword_query = keyword_query | append: ' AND -tag:species-cat AND -tag:species-bird'
+    assign cat_keyword_query = keyword_query | append: ' AND tag:species-cat'
+    assign bird_keyword_query = keyword_query | append: ' AND tag:species-bird'
+  endif
+  if is_pet_scope_search
+    assign search_input_value = blank
+    if pet_scope == 'cat'
+      assign pet_scope_label = 'for cats'
+    elsif pet_scope == 'dog'
+      assign pet_scope_label = 'for dogs'
+    elsif pet_scope == 'bird'
+      assign pet_scope_label = 'for birds'
+    endif
+    if scoped_category_title != blank
+      if pet_scope == 'all'
+        assign search_heading = scoped_category_title
+        assign search_description = 'Compare products in this category, then narrow by pet, availability, or price.'
+      else
+        assign search_heading = scoped_category_title | append: ' ' | append: pet_scope_label
+        if pet_scope == 'cat'
+          assign search_description = 'These listings are grouped for cats, but supplier titles can name other pets. Check species fit and sizing before ordering.'
+        elsif pet_scope == 'dog'
+          assign search_description = 'These listings are grouped for dogs or general pets. Check species fit and sizing before ordering.'
+        else
+          assign search_description = 'Check whether each listing is meant for companion or outdoor birds before ordering.'
+        endif
+      endif
+    elsif pet_scope == 'cat'
+      assign search_heading = 'Cat essentials'
+      assign search_description = 'Browse products grouped for cats. Check species fit, sizing, and included items in each listing before ordering.'
+    elsif pet_scope == 'dog'
+      assign search_heading = 'Dog essentials'
+      assign search_description = 'Browse dog and general pet supplies. Check species fit, sizing, and included items before ordering.'
+    elsif pet_scope == 'bird'
+      assign search_heading = 'Bird essentials'
+      assign search_description = 'Browse perches, feeding, habitat, travel, care, and enrichment products for companion birds.'
+    endif
+  endif
+-%}
+
+<petpulse-catalog-controls class="rt-wrap">
+<petpulse-search-results>
+  <header class="rt-colhead rt-searchhead">
+    <nav class="rt-crumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a>
+      {% render 'rt-icon', icon: 'chevron-right' %}
+      <span aria-current="page">Search</span>
+    </nav>
+    <h1 class="rt-h1">{{ search_heading | escape }}</h1>
+    <p class="rt-colhead__desc">{{ search_description }}</p>
+
+    {%- if is_pet_scope_search -%}
+      {% render 'rt-pet-scope', category_tag: scoped_category_tag, category_title: scoped_category_title, collection_url: scoped_collection_url, active_scope: pet_scope %}
+    {%- elsif search.performed and is_keyword_pet_search -%}
+      <nav class="rt-pet-scope" aria-label="Filter search results by pet">
+        <div class="rt-pet-scope__intro">
+          <span class="rt-pet-scope__icon">{% render 'rt-icon', icon: 'paw' %}</span>
+          <span><strong>Who are you shopping for?</strong><small>Keep “{{ keyword_query | escape }}” and narrow by catalogue pet tags. Dog results may include untagged items; check each listing for fit.</small></span>
+        </div>
+        <div class="rt-pet-scope__choices">
+          <a data-scope-pet="all" href="{{ routes.search_url }}?q={{ keyword_query | url_encode }}&amp;type=product&amp;options%5Bprefix%5D=last&amp;options%5Bunavailable_products%5D=hide&amp;sort_by={{ sort_by | url_encode }}"{% if pet_scope == 'all' %} aria-current="page"{% endif %}>All pets</a>
+          <a data-scope-pet="dog" href="{{ routes.search_url }}?q={{ dog_keyword_query | url_encode }}&amp;type=product&amp;options%5Bprefix%5D=last&amp;options%5Bunavailable_products%5D=hide&amp;sort_by={{ sort_by | url_encode }}"{% if pet_scope == 'dog' %} aria-current="page"{% endif %}>Dogs</a>
+          <a data-scope-pet="cat" href="{{ routes.search_url }}?q={{ cat_keyword_query | url_encode }}&amp;type=product&amp;options%5Bprefix%5D=last&amp;options%5Bunavailable_products%5D=hide&amp;sort_by={{ sort_by | url_encode }}"{% if pet_scope == 'cat' %} aria-current="page"{% endif %}>Cats</a>
+          <a data-scope-pet="bird" href="{{ routes.search_url }}?q={{ bird_keyword_query | url_encode }}&amp;type=product&amp;options%5Bprefix%5D=last&amp;options%5Bunavailable_products%5D=hide&amp;sort_by={{ sort_by | url_encode }}"{% if pet_scope == 'bird' %} aria-current="page"{% endif %}>Birds</a>
+        </div>
+      </nav>
+    {%- endif -%}
+
+    <petpulse-search class="rt-search rt-search--page">
+      <form action="{{ routes.search_url }}" method="get" role="search">
+        <label class="visually-hidden" for="SearchPageInput">Search products</label>
+        <span class="rt-search__icon">{% render 'rt-icon', icon: 'search' %}</span>
+        <input type="search" id="SearchPageInput" name="q" value="{{ search_input_value | escape }}"
+          class="rt-search__input" placeholder="Try ‘shedding’, ‘cat carrier’, or ‘pulling on walks’"
+          autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"
+          aria-controls="PagePredictiveResults" aria-haspopup="listbox">
+        <input type="hidden" name="type" value="product">
+        <input type="hidden" name="options[prefix]" value="last">
+        {%- unless is_bird_routed_search -%}
+          <input type="hidden" name="options[unavailable_products]" value="hide">
+        {%- endunless -%}
+        <button type="submit" class="rt-btn rt-btn--primary rt-search__go">Search</button>
+      </form>
+      <div id="PagePredictiveResults" class="rt-predictive" data-predictive-results hidden aria-live="polite"></div>
+    </petpulse-search>
+
+    {%- if search.performed -%}
+      <p class="rt-searchhead__summary rt-num"><strong>{{ search.results_count }}</strong> result{{ search.results_count | pluralize: '', 's' }}{% unless is_pet_scope_search %} for “{{ search_input_value | escape }}”{% endunless %}</p>
+    {%- endif -%}
+  </header>
+
+  {%- if search.performed -%}
+    <aside class="rt-search-intent" data-search-intent data-query="{{ search.terms | escape }}" data-pet-scope="{{ pet_scope }}" data-sort-by="{{ sort_by | escape }}"{% if scoped_category_handle != blank %} data-intent-collection="{{ scoped_category_handle | escape }}" data-intent-category-tag="{{ scoped_category_tag | escape }}"{% endif %}{% if active_count == 0 %} data-intent-shelf-enabled="true"{% endif %} hidden>
+      <span class="rt-search-intent__icon">{% render 'rt-icon', icon: 'sparkle' %}</span>
+      <span class="rt-search-intent__copy">
+        <strong>Situation recognized: <span data-search-intent-title></span></strong>
+        <small data-search-intent-copy role="status"></small>
+      </span>
+      <a href="{{ routes.root_url }}#scenario-builder" class="rt-btn rt-btn--outline rt-btn--sm">Build a complete setup</a>
+      <button type="button" class="rt-btn rt-btn--outline rt-btn--sm" data-search-intent-retry aria-controls="IntentShelf-{{ section.id }}" hidden>Try matches again</button>
+    </aside>
+    <section id="IntentShelf-{{ section.id }}" class="rt-intent-shelf" data-search-intent-shelf hidden aria-labelledby="IntentShelfTitle-{{ section.id }}">
+      <div class="rt-intent-shelf__head">
+        <h2 class="rt-h2" id="IntentShelfTitle-{{ section.id }}">Matched to your situation</h2>
+        <p data-intent-shelf-copy></p>
+      </div>
+      <div class="rt-grid" style="--cols: 4" data-intent-shelf-grid></div>
+    </section>
+    {%- paginate search.results by s.per_page -%}
+      {%- assign shown_start = 0 -%}
+      {%- if search.results.size > 0 -%}
+        {%- assign shown_start = paginate.current_offset | plus: 1 -%}
+      {%- endif -%}
+      {%- assign shown_end = paginate.current_offset | plus: search.results.size -%}
+      <div class="rt-collection__layout rt-search-results">
+        <aside class="rt-facets" id="SearchFacets">
+          {% render 'rt-category-browser', active_handle: scoped_category_handle, pet_scope: pet_scope %}
+          <div class="rt-facets__heading">
+            <span><strong>Refine these results</strong><small>Choose any filters that matter</small></span>
+            <button type="button" class="rt-btn rt-btn--outline rt-btn--sm rt-facets__done" data-facet-close>Done</button>
+          </div>
+
+          {%- if search.filters.size > 0 -%}
+            <form method="get" action="{{ routes.search_url }}" id="SearchFacetForm">
+              <input type="hidden" name="q" value="{{ search.terms | escape }}">
+              <input type="hidden" name="type" value="product">
+              {%- if bird_route_intent != blank -%}<input type="hidden" name="intent" value="{{ bird_route_intent }}">{%- endif -%}
+              <input type="hidden" name="options[prefix]" value="last">
+              {%- unless is_bird_routed_search -%}
+                <input type="hidden" name="options[unavailable_products]" value="hide">
+              {%- endunless -%}
+              <input type="hidden" name="sort_by" value="{{ sort_by }}">
+
+              {%- for filter in search.filters -%}
+                <details class="rt-facet" {% if filter.active_values.size > 0 or forloop.index <= 3 or filter.type == 'price_range' and filter.min_value.value != nil or filter.type == 'price_range' and filter.max_value.value != nil %}open{% endif %}>
+                  <summary>{{ filter.label }} {% render 'rt-icon', icon: 'chevron-down' %}</summary>
+                  {%- case filter.type -%}
+                    {%- when 'list', 'boolean' -%}
+                      <div class="rt-facet__list">
+                        {%- for value in filter.values -%}
+                          <label class="rt-facet__opt">
+                            <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}"
+                              {% if value.active %}checked{% endif %}
+                              {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                              onchange="this.form.submit()">
+                            <span>{{ value.label }}</span><span class="rt-num">{{ value.count }}</span>
+                          </label>
+                        {%- endfor -%}
+                      </div>
+                    {%- when 'price_range' -%}
+                      <div class="rt-facet__list">
+                        <div class="rt-price-filter">
+                          <label><span>Min</span><input class="rt-select" type="number" inputmode="numeric" name="{{ filter.min_value.param_name }}" value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}" min="0" max="{{ filter.range_max | divided_by: 100 }}"></label>
+                          <label><span>Max</span><input class="rt-select" type="number" inputmode="numeric" name="{{ filter.max_value.param_name }}" value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}" min="0" max="{{ filter.range_max | divided_by: 100 }}"></label>
+                        </div>
+                        <button type="submit" class="rt-btn rt-btn--outline rt-btn--sm">Apply price</button>
+                      </div>
+                  {%- endcase -%}
+                </details>
+              {%- endfor -%}
+            </form>
+          {%- endif -%}
+        </aside>
+
+        <div>
+          <div class="rt-toolbar">
+            <div class="rt-toolbar__left">
+              <button type="button" class="rt-btn rt-btn--outline rt-btn--sm" data-facet-toggle
+                aria-controls="SearchFacets" aria-expanded="false">
+                {% render 'rt-icon', icon: 'filter' %} <span data-facet-toggle-label>Filters</span>
+                {%- if active_count > 0 -%}<span class="rt-filter-count" aria-label="{{ active_count }} applied">{{ active_count }}</span>{%- endif -%}
+              </button>
+              <span class="rt-toolbar__count rt-num">
+                {%- if paginate.items > 0 -%}
+                  <strong>Showing {{ shown_start }}–{{ shown_end }}</strong> of {{ paginate.items }} matches
+                {%- else -%}
+                  <strong>0</strong> matches
+                {%- endif -%}
+              </span>
+            </div>
+            <div class="rt-toolbar__right">
+              <label class="rt-toolbar__sort-label" for="SearchSortBy">Sort by</label>
+              <select id="SearchSortBy" class="rt-select" aria-label="Sort by" data-catalog-sort>
+                {%- for option in search.sort_options -%}<option value="{{ option.value }}" {% if option.value == sort_by %}selected{% endif %}>{{ option.name }}</option>{%- endfor -%}
+              </select>
+            </div>
+          </div>
+
+          {%- if active_count > 0 -%}
+            <div class="rt-applied" aria-label="Applied filters">
+              {%- for filter in search.filters -%}
+                {%- if filter.type == 'price_range' -%}
+                  {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+                    <a class="rt-applied__chip" href="{{ filter.url_to_remove }}">
+                      {%- if filter.min_value.value != nil and filter.max_value.value != nil -%}
+                        Price: {{ filter.min_value.value | money }}–{{ filter.max_value.value | money }}
+                      {%- elsif filter.min_value.value != nil -%}
+                        Price: from {{ filter.min_value.value | money }}
+                      {%- else -%}
+                        Price: up to {{ filter.max_value.value | money }}
+                      {%- endif -%}
+                      {% render 'rt-icon', icon: 'close' %}
+                    </a>
+                  {%- endif -%}
+                {%- else -%}
+                  {%- for value in filter.active_values -%}
+                    <a class="rt-applied__chip" href="{{ value.url_to_remove }}">{{ filter.label }}: {{ value.label }} {% render 'rt-icon', icon: 'close' %}</a>
+                  {%- endfor -%}
+                {%- endif -%}
+              {%- endfor -%}
+              <a class="rt-applied__chip" href="{{ routes.search_url }}?q={{ search.terms | url_encode }}&amp;type=product{% if bird_route_intent != blank %}&amp;intent={{ bird_route_intent }}{% endif %}{% unless is_bird_routed_search %}&amp;options%5Bunavailable_products%5D=hide{% endunless %}&amp;sort_by={{ sort_by | url_encode }}"><strong>Clear all</strong></a>
+            </div>
+          {%- endif -%}
+
+          {%- if search.results.size > 0 -%}
+            <div class="rt-grid" style="--cols: {{ s.columns | default: 3 }};">
+              {%- for item in search.results -%}{%- if item.object_type == 'product' -%}{% render 'rt-product-card', product: item %}{%- endif -%}{%- endfor -%}
+            </div>
+            {%- if paginate.pages > 1 -%}
+              <nav class="rt-pager" aria-label="Pagination">
+                {%- if paginate.previous -%}<a href="{{ paginate.previous.url }}" aria-label="Previous page">{% render 'rt-icon', icon: 'chevron-left' %}</a>{%- endif -%}
+                <span class="rt-pager__status rt-num">Page {{ paginate.current_page }} of {{ paginate.pages }}</span>
+                <span class="rt-pager__pages">
+                  {%- for part in paginate.parts -%}{%- if part.is_link -%}<a href="{{ part.url }}">{{ part.title }}</a>{%- else -%}<span{% if part.title == paginate.current_page %} aria-current="page"{% endif %}>{{ part.title }}</span>{%- endif -%}{%- endfor -%}
+                </span>
+                {%- if paginate.next -%}<a href="{{ paginate.next.url }}" aria-label="Next page">{% render 'rt-icon', icon: 'chevron-right' %}</a>{%- endif -%}
+              </nav>
+            {%- endif -%}
+          {%- else -%}
+            <div class="rt-empty">
+              {% render 'rt-icon', icon: 'search' %}
+              {%- if active_count > 0 -%}
+                <h2 class="rt-h3">Nothing matches those filters</h2>
+                <p>Try a wider price range or remove a selected filter to see more products.</p>
+              {%- elsif is_pet_scope_search -%}
+                <h2 class="rt-h3">No available products in this view</h2>
+                <p>Try another pet, remove a filter, or choose a different category.</p>
+              {%- else -%}
+                <h2 class="rt-h3">No products match “{{ search_input_value | escape }}”</h2>
+                <p>Check the spelling, try fewer words, or start with one of the common situations below.</p>
+              {%- endif -%}
+              <div class="rt-empty__actions">
+                {%- if active_count > 0 -%}
+                  <a href="{{ routes.search_url }}?q={{ search.terms | url_encode }}&amp;type=product{% if bird_route_intent != blank %}&amp;intent={{ bird_route_intent }}{% endif %}{% unless is_bird_routed_search %}&amp;options%5Bunavailable_products%5D=hide{% endunless %}&amp;sort_by={{ sort_by | url_encode }}" class="rt-btn rt-btn--primary">Clear all filters</a>
+                  <a href="{{ routes.collections_url }}" class="rt-btn rt-btn--outline">Browse categories</a>
+                {%- else -%}
+                  <a href="{{ routes.collections_url }}" class="rt-btn rt-btn--primary">Browse categories</a>
+                  <a href="{{ routes.root_url }}#scenario-builder" class="rt-btn rt-btn--outline">Build a complete setup</a>
+                {%- endif -%}
+              </div>
+              <div class="rt-empty__recovery">
+                <div>
+                  <strong>Shop by pet</strong>
+                  <span>
+                    <a href="{{ routes.search_url }}?q=-tag%3Aspecies-cat%20AND%20-tag%3Aspecies-bird&amp;type=product&amp;options%5Bprefix%5D=last&amp;options%5Bunavailable_products%5D=hide">Dogs</a>
+                    <a href="{{ routes.search_url }}?q=tag%3Aspecies-cat&amp;type=product&amp;options%5Bprefix%5D=last&amp;options%5Bunavailable_products%5D=hide">Cats</a>
+                    <a href="{{ collections['birds'].url | default: '/collections/birds' }}">Birds</a>
+                    <a href="{{ collections['all'].url | default: '/collections/all' }}">All pets</a>
+                  </span>
+                </div>
+                <div>
+                  <strong>Try a situation</strong>
+                  <span>
+                    <a href="{{ routes.search_url }}?q=shedding&amp;type=product&amp;options%5Bunavailable_products%5D=hide">Shedding</a>
+                    <a href="{{ routes.search_url }}?q=eats+too+fast&amp;type=product&amp;options%5Bunavailable_products%5D=hide">Fast eating</a>
+                    <a href="{{ routes.search_url }}?q=muddy+paws&amp;type=product&amp;options%5Bunavailable_products%5D=hide">Muddy paws</a>
+                  </span>
+                </div>
+              </div>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endpaginate -%}
+  {%- else -%}
+    <div class="rt-search-start">
+      <h2 class="rt-h2">Start with your pet or a category</h2>
+      <p>Choose who you are shopping for, browse a department, or search by the situation you need help with.</p>
+      {% render 'rt-pet-scope', collection_url: collections['all'].url, active_scope: 'all' %}
+      {% render 'rt-category-browser' %}
+    </div>
+  {%- endif -%}
+</petpulse-search-results>
+</petpulse-catalog-controls>
+
+{% schema %}
+{
+  "name": "Search results",
+  "settings": [
+    { "type": "range", "id": "columns", "label": "Columns", "min": 2, "max": 5, "step": 1, "default": 3 },
+    { "type": "range", "id": "per_page", "label": "Results per page", "min": 8, "max": 48, "step": 4, "default": 24 }
+  ]
+}
+{% endschema %}

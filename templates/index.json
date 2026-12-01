@@ -1,0 +1,161 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "situation_intro": {"type":"home-situation-intro","settings":{"heading":"Built for a thousand everyday moments","subheading":"A category tells you what a product is. A situation tells us why you are here. Our growing library maps everyday moments to relevant shopping areas."}},
+    "pet_split": {"type":"home-pet-split","settings":{"heading":"Made for the way they live","subheading":"Start with your pet, then narrow the catalogue by the need at hand.","dog_label":"Shop dog essentials","dog_url":"/search?type=product&options%5Bunavailable_products%5D=hide&q=-tag%3Aspecies-cat%20AND%20-tag%3Aspecies-bird","cat_label":"Shop cat essentials","cat_url":"/search?type=product&options%5Bunavailable_products%5D=hide&q=tag%3Aspecies-cat","bird_label":"Shop bird essentials","bird_url":"/collections/birds"}},
+    "new_arrivals": {"type":"featured-collection","settings":{"heading":"New arrivals","subheading":"The newest additions with an option available to order today.","product_limit":4,"featured_product_1":"folding-suede-cat-tunnel-toy-folding-compact-for-storage-cjyc1492594","featured_product_2":"automatic-lower-style-dogkitten-water-drinking-pet-fountain-pet-bowl-drink-dish-filter-cjjjcwmy00035","featured_product_3":"pet-training-blanket-detachable-stitching-dog-sniffing-pad-cjjjcwgy00503","featured_product_4":"puppy-feeder-with-4-teats-puppy-bottles-for-nursing-silicone-puppies-milk-feeder-cjmy1766830","balance_species":false,"show_view_all":true,"tint":false}},
+    "comfort_row": {"type":"featured-collection","settings":{"heading":"Make room for a little comfort","subheading":"Beds, blankets and favorite places to curl up.","collection":"beds-comfort","product_limit":4,"featured_product_1":"four-seasons-general-enclosed-cat-pad-cat-bed-cjjjcwgy04238","featured_product_2":"cat-warm-soft-donut-bed-cjjjcwmy00545","featured_product_3":"four-seasons-universal-dog-bed-cjjjcwyc00176","featured_product_4":"pets-dog-bed-mat-crate-pad-soft-pet-bed-washable-crate-mat-for-large-medium-small-dogs-cjgy1866312","balance_species":true,"show_view_all":true,"tint":true}},
+    "hero": {
+      "type": "hero-banner",
+      "settings": {
+        "heading": "Everyday pet life, a little easier.",
+        "subheading": "Big adventures. Messy meals. Favorite nap spots. Find essentials for your pet and the everyday situations you share.",
+        "cta_label": "Build my pet’s shortlist",
+        "cta_url": "#scenario-builder",
+        "cta2_label": "Shop all products",
+        "cta2_url": "/collections/all",
+        "reassure_1": "Shop by pet",
+        "reassure_2": "Match everyday needs",
+        "reassure_3": "Secure Shopify checkout",
+        "pin_figure": "",
+        "pin_text": ""
+      }
+    },
+    "categories": {
+      "type": "category-tiles",
+      "blocks": {
+        "n1": { "type": "need", "settings": { "label": "Everyday outings", "text": "Collars, leashes and harnesses", "icon": "collar", "url": "/collections/collars-leads-harnesses?filter.v.availability=1" } },
+        "n2": { "type": "need", "settings": { "label": "Softer rest", "text": "Beds, mats and comfort", "icon": "bed", "url": "/collections/beds-comfort?filter.v.availability=1" } },
+        "n3": { "type": "need", "settings": { "label": "Calmer mealtimes", "text": "Bowls and feeding gear", "icon": "bowl", "url": "/collections/bowls-feeding?filter.v.availability=1" } },
+        "n4": { "type": "need", "settings": { "label": "More active play", "text": "Toys and enrichment", "icon": "toy", "url": "/collections/toys-play?filter.v.availability=1" } },
+        "n5": { "type": "need", "settings": { "label": "Easier grooming", "text": "Brushes, bath and paw care", "icon": "brush", "url": "/collections/grooming-care?filter.v.availability=1" } },
+        "n6": { "type": "need", "settings": { "label": "Travel-ready", "text": "Carriers and travel gear", "icon": "carrier", "url": "/collections/carriers-travel?filter.v.availability=1" } },
+        "n7": { "type": "need", "settings": { "label": "Daily care", "text": "Health and wellness essentials", "icon": "stethoscope", "url": "/collections/health-wellness?filter.v.availability=1" } },
+        "n8": { "type": "need", "settings": { "label": "Easy cleanup", "text": "Waste bags and cleanup supplies", "icon": "droplet", "url": "/collections/waste-cleanup?filter.v.availability=1" } },
+        "n9": { "type": "need", "settings": { "label": "A little personality", "text": "Apparel and everyday style", "icon": "paw", "url": "/collections/apparel-style?filter.v.availability=1" } },
+        "n10": { "type": "need", "settings": { "label": "Birds indoors & out", "text": "Companion and backyard bird supplies", "icon": "bird", "url": "/collections/birds" } }
+      },
+      "block_order": ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10"],
+      "settings": {
+        "heading": "Find their everyday essentials",
+        "subheading": "Know what you need? Head straight to the right aisle.",
+        "link_label": "See all categories",
+        "link_url": "/collections",
+        "needs_heading": "Or browse by category"
+      }
+    },
+    "scenarios": {
+      "type": "scenario-builder",
+      "blocks": {
+        "s01": { "type": "scenario", "settings": { "title": "Pulls through every walk", "description": "Find walking gear organized for more controlled everyday outings.", "group": "walks", "collection_handle": "collars-leads-harnesses", "category_label": "Collars & leashes", "icon": "leash" } },
+        "s02": { "type": "scenario", "settings": { "title": "Backs out of the harness", "description": "Compare collars and harness options with fit details shown on each listing.", "group": "walks", "collection_handle": "collars-leads-harnesses", "category_label": "Collars & leashes", "icon": "shield" } },
+        "s03": { "type": "scenario", "settings": { "title": "Night walks feel hard to see", "description": "Browse visible layers and accessories for darker daily outings.", "group": "style", "collection_handle": "apparel-style", "category_label": "Apparel & style", "icon": "clock" } },
+        "s04": { "type": "scenario", "settings": { "title": "Rain turns every walk muddy", "description": "Start with wearable layers made for wet-weather routines.", "group": "style", "collection_handle": "apparel-style", "category_label": "Apparel & style", "icon": "droplet" } },
+        "s05": { "type": "scenario", "settings": { "title": "Multiple pets tangle their leads", "description": "Compare walking setups for managing more than one pet at a time.", "group": "walks", "collection_handle": "collars-leads-harnesses", "category_label": "Collars & leashes", "icon": "leash" } },
+        "s06": { "type": "scenario", "settings": { "title": "Training treats are hard to reach", "description": "Find walk-ready carrying options that keep small essentials nearby.", "group": "walks", "collection_handle": "collars-leads-harnesses", "category_label": "Collars & leashes", "icon": "package" } },
+        "s07": { "type": "scenario", "settings": { "title": "Car rides feel restless", "description": "Browse carriers and travel gear for a more organized ride setup.", "group": "travel", "collection_handle": "carriers-travel", "category_label": "Carriers & travel", "icon": "truck" } },
+        "s08": { "type": "scenario", "settings": { "title": "Cold mornings need another layer", "description": "Compare wearable layers by size, material, and style.", "group": "style", "collection_handle": "apparel-style", "category_label": "Apparel & style", "icon": "paw" } },
+        "s09": { "type": "scenario", "settings": { "title": "Busy sidewalks make walks tense", "description": "Review everyday walking gear before planning quieter, more structured outings.", "group": "walks", "collection_handle": "collars-leads-harnesses", "category_label": "Collars & leashes", "icon": "collar" } },
+        "s10": { "type": "scenario", "settings": { "title": "Waste bags get left at home", "description": "Keep cleanup supplies attached to the walking setup.", "group": "cleanup", "collection_handle": "waste-cleanup", "category_label": "Waste bags & cleanup", "icon": "waste" } },
+
+        "s11": { "type": "scenario", "settings": { "title": "Finishes every meal too quickly", "description": "Compare feeding formats designed to change the pace of mealtime.", "group": "meals", "collection_handle": "bowls-feeding", "category_label": "Bowls & feeding", "icon": "bowl" } },
+        "s12": { "type": "scenario", "settings": { "title": "Tips the bowl over", "description": "Browse stable feeding bases and bowl shapes for the usual eating spot.", "group": "meals", "collection_handle": "bowls-feeding", "category_label": "Bowls & feeding", "icon": "bowl" } },
+        "s13": { "type": "scenario", "settings": { "title": "Water ends up across the floor", "description": "Find bowls and feeding mats that suit a messier drinking routine.", "group": "meals", "collection_handle": "bowls-feeding", "category_label": "Bowls & feeding", "icon": "droplet" } },
+        "s14": { "type": "scenario", "settings": { "title": "Meals need to travel too", "description": "Build a portable feeding setup for drives, visits, and longer outings.", "group": "travel", "collection_handle": "carriers-travel", "category_label": "Carriers & travel", "icon": "carrier" } },
+        "s15": { "type": "scenario", "settings": { "title": "The feeding area is always messy", "description": "Group bowls, mats, and cleanup-friendly feeding accessories together.", "group": "meals", "collection_handle": "bowls-feeding", "category_label": "Bowls & feeding", "icon": "bowl" } },
+        "s16": { "type": "scenario", "settings": { "title": "Reaching a floor bowl looks awkward", "description": "Compare raised and alternative feeding formats using listing measurements.", "group": "meals", "collection_handle": "bowls-feeding", "category_label": "Bowls & feeding", "icon": "ruler" } },
+        "s17": { "type": "scenario", "settings": { "title": "Portions are hard to keep consistent", "description": "Find feeding tools that make the daily serving routine easier to repeat.", "group": "meals", "collection_handle": "bowls-feeding", "category_label": "Bowls & feeding", "icon": "calendar" } },
+        "s18": { "type": "scenario", "settings": { "title": "Regular meals no longer hold attention", "description": "Explore puzzle-style play and enrichment around supervised feeding time.", "group": "play", "collection_handle": "toys-play", "category_label": "Toys & enrichment", "icon": "toy" } },
+        "s19": { "type": "scenario", "settings": { "title": "Small treats disappear in the bag", "description": "Organize training rewards and feeding accessories in one place.", "group": "meals", "collection_handle": "bowls-feeding", "category_label": "Bowls & feeding", "icon": "bone" } },
+        "s20": { "type": "scenario", "settings": { "title": "Multiple pets crowd the bowls", "description": "Compare separate feeding stations and clearly sized bowl options.", "group": "meals", "collection_handle": "bowls-feeding", "category_label": "Bowls & feeding", "icon": "grid" } },
+
+        "s21": { "type": "scenario", "settings": { "title": "Has trouble settling at night", "description": "Create a consistent sleep corner with a clearly sized bed or mat.", "group": "rest", "collection_handle": "beds-comfort", "category_label": "Beds & comfort", "icon": "bed" } },
+        "s22": { "type": "scenario", "settings": { "title": "A senior pet needs softer rest", "description": "Compare bed thickness, shape, and dimensions before choosing a resting surface.", "group": "rest", "collection_handle": "beds-comfort", "category_label": "Beds & comfort", "icon": "heart" } },
+        "s23": { "type": "scenario", "settings": { "title": "The carrier or crate floor feels bare", "description": "Find mats and compact beds that fit the measured travel or crate space.", "group": "rest", "collection_handle": "beds-comfort", "category_label": "Beds & comfort", "icon": "bed" } },
+        "s24": { "type": "scenario", "settings": { "title": "Sleeps warm and changes spots", "description": "Compare lighter resting surfaces and open bed shapes.", "group": "rest", "collection_handle": "beds-comfort", "category_label": "Beds & comfort", "icon": "sparkle" } },
+        "s25": { "type": "scenario", "settings": { "title": "The bed never stays clean", "description": "Look for practical shapes and supplier-listed care details before ordering.", "group": "rest", "collection_handle": "beds-comfort", "category_label": "Beds & comfort", "icon": "droplet" } },
+        "s26": { "type": "scenario", "settings": { "title": "Needs a familiar spot away from home", "description": "Build a compact travel setup for overnight visits and longer stays.", "group": "travel", "collection_handle": "carriers-travel", "category_label": "Carriers & travel", "icon": "carrier" } },
+        "s27": { "type": "scenario", "settings": { "title": "A bulky bed overwhelms the room", "description": "Compare compact beds and mats by their listed dimensions.", "group": "rest", "collection_handle": "beds-comfort", "category_label": "Beds & comfort", "icon": "home" } },
+        "s28": { "type": "scenario", "settings": { "title": "Chews through bedding", "description": "Review construction and material details instead of choosing by appearance alone.", "group": "rest", "collection_handle": "beds-comfort", "category_label": "Beds & comfort", "icon": "shield" } },
+        "s29": { "type": "scenario", "settings": { "title": "Needs a recovery corner after active days", "description": "Set aside a predictable resting place for the post-activity routine.", "group": "rest", "collection_handle": "beds-comfort", "category_label": "Beds & comfort", "icon": "bed" } },
+        "s30": { "type": "scenario", "settings": { "title": "The sofa is always covered in fur", "description": "Start with brushing and coat-care tools for a repeatable grooming routine.", "group": "grooming", "collection_handle": "grooming-care", "category_label": "Grooming & care", "icon": "brush" } },
+
+        "s31": { "type": "scenario", "settings": { "title": "Shedding reaches every room", "description": "Compare brushes and coat-care tools by coat type and listed use.", "group": "grooming", "collection_handle": "grooming-care", "category_label": "Grooming & care", "icon": "brush" } },
+        "s32": { "type": "scenario", "settings": { "title": "Muddy paws arrive at the door", "description": "Keep paw-cleaning supplies near the entrance for the usual return-home routine.", "group": "grooming", "collection_handle": "grooming-care", "category_label": "Grooming & care", "icon": "paw" } },
+        "s33": { "type": "scenario", "settings": { "title": "Bath time becomes chaotic", "description": "Organize bathing and drying tools before the water starts.", "group": "grooming", "collection_handle": "grooming-care", "category_label": "Grooming & care", "icon": "droplet" } },
+        "s34": { "type": "scenario", "settings": { "title": "The coat tangles quickly", "description": "Browse detangling and brushing tools with supplier-listed coat guidance.", "group": "grooming", "collection_handle": "grooming-care", "category_label": "Grooming & care", "icon": "brush" } },
+        "s35": { "type": "scenario", "settings": { "title": "Nail trims are difficult to organize", "description": "Put the trimming tools and routine supplies in one predictable place.", "group": "grooming", "collection_handle": "grooming-care", "category_label": "Grooming & care", "icon": "paw" } },
+        "s36": { "type": "scenario", "settings": { "title": "Dental care keeps getting skipped", "description": "Build a visible, repeatable daily-care station from the wellness catalogue.", "group": "wellness", "collection_handle": "health-wellness", "category_label": "Health & wellness", "icon": "stethoscope" } },
+        "s37": { "type": "scenario", "settings": { "title": "The face needs gentle daily cleanup", "description": "Find small grooming tools for a careful face-cleaning routine.", "group": "grooming", "collection_handle": "grooming-care", "category_label": "Grooming & care", "icon": "droplet" } },
+        "s38": { "type": "scenario", "settings": { "title": "Ear-care supplies are scattered", "description": "Keep routine wellness supplies grouped and easy to find.", "group": "wellness", "collection_handle": "health-wellness", "category_label": "Health & wellness", "icon": "heart" } },
+        "s39": { "type": "scenario", "settings": { "title": "Litter or indoor accidents still happen", "description": "Organize litter and cleanup supplies for quick access without hiding the reality of the routine.", "group": "cleanup", "collection_handle": "waste-cleanup", "category_label": "Waste bags & cleanup", "icon": "waste" } },
+        "s40": { "type": "scenario", "settings": { "title": "Cleanup feels clumsy at home or outside", "description": "Build a compact setup for litter, scooping, or waste bags that stays easy to reach.", "group": "cleanup", "collection_handle": "waste-cleanup", "category_label": "Waste bags & cleanup", "icon": "waste" } },
+
+        "s41": { "type": "scenario", "settings": { "title": "Gets bored when home alone", "description": "Create a rotating set of appropriate toys for supervised and everyday use.", "group": "play", "collection_handle": "toys-play", "category_label": "Toys & enrichment", "icon": "toy" } },
+        "s42": { "type": "scenario", "settings": { "title": "Loses interest in toys quickly", "description": "Compare different play formats instead of buying more of the same shape.", "group": "play", "collection_handle": "toys-play", "category_label": "Toys & enrichment", "icon": "refresh" } },
+        "s43": { "type": "scenario", "settings": { "title": "Scratches or chews household items", "description": "Redirect the shopping list toward species-appropriate scratch, chew, and play options.", "group": "play", "collection_handle": "toys-play", "category_label": "Toys & enrichment", "icon": "bone" } },
+        "s44": { "type": "scenario", "settings": { "title": "Rainy days create indoor energy", "description": "Build a small-space play rotation for days when outdoor time is shorter.", "group": "play", "collection_handle": "toys-play", "category_label": "Toys & enrichment", "icon": "home" } },
+        "s45": { "type": "scenario", "settings": { "title": "A kitten or puppy is teething", "description": "Browse age-appropriate play options and verify materials and sizing before use.", "group": "play", "collection_handle": "toys-play", "category_label": "Toys & enrichment", "icon": "bone" } },
+        "s46": { "type": "scenario", "settings": { "title": "There is very little room for fetch", "description": "Look for compact play formats that suit the available indoor space.", "group": "play", "collection_handle": "toys-play", "category_label": "Toys & enrichment", "icon": "home" } },
+        "s47": { "type": "scenario", "settings": { "title": "A senior pet still wants gentle engagement", "description": "Compare lower-impact play formats and choose with the pet's normal routine in mind.", "group": "play", "collection_handle": "toys-play", "category_label": "Toys & enrichment", "icon": "heart" } },
+        "s48": { "type": "scenario", "settings": { "title": "Toy clutter takes over the floor", "description": "Create a smaller rotation organized by play type and current interest.", "group": "play", "collection_handle": "toys-play", "category_label": "Toys & enrichment", "icon": "grid" } },
+        "s49": { "type": "scenario", "settings": { "title": "The bedtime routine changes every night", "description": "Group the non-medical wellness items used in a calm, repeatable evening routine.", "group": "wellness", "collection_handle": "health-wellness", "category_label": "Health & wellness", "icon": "clock" } },
+        "s50": { "type": "scenario", "settings": { "title": "Special days need a comfortable outfit", "description": "Browse apparel by size and style while keeping movement and fit in view.", "group": "style", "collection_handle": "apparel-style", "category_label": "Apparel & style", "icon": "sparkle" } }
+      },
+      "block_order": ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s24", "s25", "s26", "s27", "s28", "s29", "s30", "s31", "s32", "s33", "s34", "s35", "s36", "s37", "s38", "s39", "s40", "s41", "s42", "s43", "s44", "s45", "s46", "s47", "s48", "s49", "s50"],
+      "settings": {
+        "heading": "What is happening in your pet’s day?",
+        "subheading": "Search the growing situation library, choose up to five moments, and we will group the most relevant shopping areas into one focused page.",
+        "max_selected": 5,
+        "page_size": 6
+      }
+    },
+    "bestsellers": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "Make more time for play",
+        "subheading": "Explore toys and enrichment for curious cats and playful dogs.",
+        "collection": "toys-play",
+        "product_limit": 4,
+        "featured_product_1": "interactive-cat-iq-treat-ball-toy-smarter-pet-toys-food-ball-food-dispenser-for-cats-cjjjcwgy00245",
+        "featured_product_2": "cat-fishbone-wood-simulation-molar-toy-pet-cjmy1952096",
+        "featured_product_3": "dog-puzzle-toys-dogs-food-puzzle-feeder-toys-for-iq-training-mental-enrichment-dog-treat-cjgy2084901",
+        "featured_product_4": "dog-chew-toys-ring-dog-teething-toys-rubber-puppy-teething-toys-pet-toys-for-small-medium-cjgy2101831",
+        "balance_species": true,
+        "show_view_all": true,
+        "tint": false
+      }
+    },
+    "commitments": {
+      "type": "value-props",
+      "blocks": {
+        "t1": { "type": "prop", "settings": { "icon": "grid", "title": "One category per product", "text": "Every item is assigned to one practical Pet Pulse category." } },
+        "t2": { "type": "prop", "settings": { "icon": "lock", "title": "Secure Shopify checkout", "text": "Payment and checkout are handled through Shopify." } },
+        "t3": { "type": "prop", "settings": { "icon": "tag", "title": "Options shown up front", "text": "Available styles, sizes, colors, and prices appear on each product page." } },
+        "t4": { "type": "prop", "settings": { "icon": "headset", "title": "Questions before ordering?", "text": "Use the contact page if a supplier-provided detail needs clarification." } }
+      },
+      "block_order": ["t1", "t2", "t3", "t4"],
+      "settings": { "tint": true }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "heading": "Make the next gear search shorter.",
+        "subheading": "Occasional category guides, situation shortlists, and catalogue updates.",
+        "placeholder": "you@example.com",
+        "button_label": "Get field notes",
+        "success_text": "You are subscribed.",
+        "disclaimer": "No daily sale blasts. Unsubscribe in one click. We never share your address."
+      }
+    }
+  },
+  "order": ["hero", "pet_split", "new_arrivals", "situation_intro", "scenarios", "bestsellers", "categories", "comfort_row", "commitments", "newsletter"]
+}

@@ -1,0 +1,80 @@
+{%- comment -%}
+  Per-category buying questions. Factual, measuring-first guidance only:
+  no guarantees, no medical advice, no invented specs. Answers mirror the
+  store's supplier-data rules (confirm measurements, ask when details are missing).
+{%- endcomment -%}
+
+{%- liquid
+  assign faq_data = blank
+
+  case collection.handle
+    when 'collars-leads-harnesses'
+      assign faq_data = 'How do I measure for a collar or harness?|Measure around the neck where a collar will sit, and around the widest part of the chest behind the front legs for a harness. Note your pet’s weight and body shape, then compare that with the measurements on the product page.||Why do some listings show little sizing information?|Listings come from multiple suppliers, and detail levels vary. When a listing is missing measurements, treat what remains as unverified and ask us before ordering so we can check with the supplier.||What should I check before ordering?|Confirm the size, color, and included items, and look at where a leash connects if that matters for your routine. Harness adjustment ranges differ between designs.'
+    when 'apparel-style'
+      assign faq_data = 'How do I choose the right size?|Compare chest girth, back length, and neck measurements against the listing instead of relying on breed or weight alone. If the chart is missing, ask us before ordering.||What should I check on the first wear?|Look over the closures and seams, and let your pet wear the piece for short periods first. Remove any decorative part that starts to loosen.||How should I care for the garment?|Follow the washing and drying guidance on the listing. When care instructions are missing, ask us before washing so the material isn’t damaged.'
+    when 'beds-comfort'
+      assign faq_data = 'How do I choose the right bed size?|Measure your pet while fully stretched out, then add a little room. Compare that with the listed dimensions — inside dimensions matter more than the outer footprint when both are provided.||What should I check about the filling and cover?|Confirm whether the cover is removable and how the listing describes the fill. If the description is thin on details, ask us before ordering.||Where should the bed go?|Check the floor space, crate or travel dimensions, and how warm the spot gets. A bed that fits the room and the routine is more likely to be used.'
+    when 'bowls-feeding'
+      assign faq_data = 'How do I choose a bowl size?|Compare the listed volume with what you actually serve at a meal or fill for water, and check the base diameter against your feeding spot.||What should I check on slow feeders and puzzle bowls?|Confirm the obstacle style and how easily it can be cleaned — deep ridges and channels that are hard to reach are also hard to keep clean.||What about automatic feeders and fountains?|Verify the power source, programming controls, and included parts on the listing, and check whether replacement filters or parts are mentioned before relying on the product.'
+    when 'toys-play'
+      assign faq_data = 'How do I choose a safe toy size?|Match the toy’s dimensions to your pet — anything small enough to swallow is a risk regardless of the intended pet size. Use the listed measurements rather than the photos.||How do I introduce a new toy?|Start with supervised play and watch how your pet uses it. Rotating toys keeps interest higher and makes wear easier to spot.||When should a toy be replaced?|Inspect regularly for cracks, loose pieces, or exposed stuffing, and remove anything damaged. Supplier guidance on intended use is worth following.'
+    when 'grooming-care'
+      assign faq_data = 'How do I match a tool to my pet’s coat?|Use the coat type and task named in the listing — undercoat rakes, slicker brushes, and combs do different jobs. If the listing doesn’t name a coat type, ask us first.||How do I keep tools working well?|Clean hair out after each session and follow any care instructions. Bent teeth and clogged bristles reduce how well a tool works.||What if grooming is stressful?|Keep sessions short, use gentle pressure, and stop if your pet shows discomfort. For matting, skin issues, or anything painful, talk to a groomer or your vet.'
+    when 'health-wellness'
+      assign faq_data = 'Are these products a substitute for veterinary care?|No. These are routine care supplies. For anything painful, persistent, or unexplained, contact your veterinarian.||How do I choose between similar care products?|Check the intended use and the body area or species named on the listing, and read the supplied instructions completely before ordering.||What should I confirm on the listing?|Confirm ingredients, size, and included items where provided. When the listing is incomplete, ask us before ordering.'
+    when 'carriers-travel'
+      assign faq_data = 'How do I choose a carrier size?|Measure your pet standing and lying down, then compare that with the internal dimensions. If only outside dimensions are listed, ask us before ordering.||What should I check before travel?|Confirm ventilation, entry access, closure security, cleaning access, and any listed weight guidance. Carriers vary widely between designs.||Is this crate crash-tested?|Unless the listing states a specific test or certification, treat a carrier as containment, not crash protection, and secure it as the supplier directs.'
+    when 'waste-cleanup'
+      assign faq_data = 'How many bags should I plan for?|It depends on how often you walk and how many pets you have. Check the roll or pack count, and compatibility with any dispenser you already use.||What should I check on indoor pads and litter supplies?|Compare dimensions with the area you need to cover, check how many are included, and review the disposal guidance on the listing.||Can I use a cleaner on any surface?|Only use cleaners on materials the supplied instructions name as compatible. When instructions are missing, test a small area first.'
+    when 'birds'
+      assign faq_data = 'Is this for a companion bird or outdoor visitors?|Check the intended use on the listing — habitats, perches, and toys for companion birds differ from feeders, houses, and water stations for outdoor visitors.||How do I size a cage or perch?|Compare the listed dimensions with your available space and the bird’s size. Perch diameter should suit the bird’s feet; if it isn’t listed, ask us.||What should I check on outdoor items?|Confirm the mounting method, materials, and weather suitability, and check clearances before installing feeders or houses.'
+  endcase
+-%}
+
+{%- if faq_data != blank -%}
+  <section class="rt-collection-faq" aria-labelledby="CollectionFaqTitle">
+    <div class="rt-collection-faq__head">
+      <h2 class="rt-h2" id="CollectionFaqTitle">Common questions</h2>
+      <p>Straight answers about sizing, measurements, and what to check before you order.</p>
+    </div>
+    <div class="rt-collection-faq__list">
+      {%- assign faqs = faq_data | split: '||' -%}
+      {%- for faq in faqs -%}
+        {%- assign qa = faq | split: '|' -%}
+        <details class="rt-faq">
+          <summary>
+            <span>{{ qa[0] }}</span>
+            {% render 'rt-icon', icon: 'chevron-right' %}
+          </summary>
+          <div class="rt-faq__body">
+            <p>{{ qa[1] }}</p>
+          </div>
+        </details>
+      {%- endfor -%}
+    </div>
+  </section>
+
+  {%- comment -%}
+    FAQPage structured data for the same questions shown above. Built from
+    the identical source so the markup and the schema can never drift.
+  {%- endcomment -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {%- for faq in faqs -%}
+          {%- assign qa = faq | split: '|' -%}
+          {
+            "@type": "Question",
+            "name": {{ qa[0] | json }},
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": {{ qa[1] | json }}
+            }
+          }{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}

@@ -1,0 +1,653 @@
+{%- comment -%}
+  Product detail page.
+
+  This section did not exist — templates/product.json pointed at `main-product`
+  and nothing rendered. Built to the buy-box order that survives testing:
+  identity, then evidence, then price, then the choices that block the button,
+  then the button, then the reasons not to hesitate. Everything a buyer needs
+  before deciding is above the fold or one tap away; everything they need
+  after deciding is in the accordions.
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+  assign v = product.selected_or_first_available_variant
+  assign on_sale = false
+  assign save_pct = 0
+  if v.compare_at_price > v.price
+    assign on_sale = true
+    assign diff = v.compare_at_price | minus: v.price
+    assign save_pct = diff | times: 100.0 | divided_by: v.compare_at_price | round
+  endif
+  assign rating = product.metafields.reviews.rating.value.rating
+  assign rating_count = product.metafields.reviews.rating_count.value
+  assign curated_display_title = product.metafields.custom.display_title.value
+  assign display_title = curated_display_title | default: product.title
+  assign display_title_size = display_title | size
+  if curated_display_title == blank and display_title_size > 72
+    assign display_title = display_title | truncatewords: 7, '…'
+  endif
+  assign browse_collection = collection
+  if browse_collection == blank
+    assign browse_collection = product.collections | first
+  endif
+  capture category_label
+    render 'rt-category-label', product_type: product.type
+  endcapture
+  assign category_label = category_label | strip
+  assign vendor_key = product.vendor | downcase | replace: ' ', ''
+-%}
+
+<petpulse-product-detail>
+<div class="rt-pdp">
+  <div class="rt-wrap">
+
+    <nav class="rt-crumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a>
+      {% render 'rt-icon', icon: 'chevron-right' %}
+      {%- if browse_collection -%}
+        <a href="{{ browse_collection.url }}">{{ browse_collection.title }}</a>
+      {%- else -%}
+        <a href="{{ collections['all'].url | default: '/collections/all' }}">All products</a>
+      {%- endif -%}
+      {% render 'rt-icon', icon: 'chevron-right' %}
+      <span aria-current="page">{{ display_title }}</span>
+    </nav>
+
+    <a class="rt-pdp__return" data-product-return hidden>
+      {% render 'rt-icon', icon: 'arrow-left' %}
+      <span data-product-return-label>Back to results</span>
+    </a>
+
+    <button type="button" class="rt-pdp__share" data-share>
+      {% render 'rt-icon', icon: 'external' %}
+      <span>Share this product</span>
+    </button>
+    <span class="rt-pdp__share-status" data-share-status role="status" aria-live="polite"></span>
+
+    <div class="rt-pdp__grid">
+
+      {%- comment -%} ---------- Media gallery ---------- {%- endcomment -%}
+      <div class="rt-gallery{% if product.media.size < 2 %} rt-gallery--single{% endif %}" data-gallery>
+        {%- if product.media.size > 1 -%}
+          <div class="rt-gallery__thumbs" role="group" aria-label="Product media">
+            {%- for media in product.media -%}
+              <button type="button" class="rt-thumb" data-gallery-thumb
+                      data-media-id="{{ media.id }}"
+                      aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                      aria-controls="ProductMediaTrack-{{ section.id }}"
+                      aria-label="View media {{ forloop.index }} of {{ product.media.size }}">
+                {{ media.preview_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: display_title }}
+                {%- if media.media_type != 'image' -%}
+                  <span class="rt-thumb__play">{% render 'rt-icon', icon: 'play', fill: true %}</span>
+                {%- endif -%}
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        <div class="rt-gallery__stage">
+          <div class="rt-gallery__flags">
+            <span class="rt-flag" data-gallery-sale{% unless on_sale %} hidden{% endunless %}>Save {{ save_pct }}%</span>
+          </div>
+
+          {%- if product.media.size > 0 -%}
+            <div class="rt-gallery__slides" id="ProductMediaTrack-{{ section.id }}" data-gallery-slides tabindex="0" role="group" aria-label="Product media" aria-describedby="ProductMediaHelp-{{ section.id }}">
+              {%- for media in product.media -%}
+                {%- liquid
+                  assign media_loading = 'lazy'
+                  assign media_priority = 'auto'
+                  assign media_alt = media.alt | strip
+                  if media_alt == blank
+                    assign media_alt = display_title
+                  elsif curated_display_title != blank and media_alt == product.title
+                    assign media_alt = display_title
+                  elsif media_alt.size == 32
+                    assign media_alt_parts = media_alt | split: ' '
+                    if media_alt_parts.size == 1
+                      assign media_alt = display_title
+                    endif
+                  endif
+                  if forloop.first
+                    assign media_loading = 'eager'
+                    assign media_priority = 'high'
+                  endif
+                -%}
+                <div class="rt-gallery__slide" data-media-id="{{ media.id }}" role="group" aria-label="Media {{ forloop.index }} of {{ product.media.size }}">
+                  {%- case media.media_type -%}
+                    {%- when 'image' -%}
+                      {{ media | image_url: width: 1400 | image_tag:
+                           widths: '500,700,1000,1400',
+                           sizes: '(max-width: 860px) 100vw, 48vw',
+                           loading: media_loading,
+                           fetchpriority: media_priority,
+                           alt: media_alt }}
+                    {%- when 'video' -%}
+                      {{ media | video_tag: controls: true, playsinline: true, preload: 'metadata' }}
+                    {%- when 'external_video' -%}
+                      {{ media | external_video_url: enablejsapi: '1' | external_video_tag }}
+                    {%- when 'model' -%}
+                      {{ media | model_viewer_tag }}
+                    {%- else -%}
+                      {{ media | media_tag }}
+                  {%- endcase -%}
+                </div>
+              {%- endfor -%}
+            </div>
+
+            <p class="visually-hidden" id="ProductMediaHelp-{{ section.id }}">Use the left and right arrow keys to explore media. Home and End move to the first and last item.</p>
+            <div class="rt-gallery__controls" data-gallery-controls hidden>
+              <button type="button" class="rt-iconbtn" data-gallery-prev aria-label="Previous media" aria-controls="ProductMediaTrack-{{ section.id }}">{% render 'rt-icon', icon: 'chevron-left' %}</button>
+              <span class="rt-num" data-gallery-position role="status" aria-live="polite" aria-atomic="true">1 of {{ product.media.size }}</span>
+              <button type="button" class="rt-iconbtn" data-gallery-next aria-label="Next media" aria-controls="ProductMediaTrack-{{ section.id }}">{% render 'rt-icon', icon: 'chevron-right' %}</button>
+            </div>
+            <div class="rt-gallery__message" data-gallery-message hidden>
+              <p data-gallery-status role="status" aria-live="polite"></p>
+              <button type="button" class="rt-textlink" data-gallery-retry hidden>Retry image</button>
+            </div>
+          {%- else -%}
+            <div class="rt-gallery__empty">{% render 'rt-icon', icon: 'image' %}</div>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- comment -%} ---------- Buy box ---------- {%- endcomment -%}
+      <div class="rt-buy">
+        <h1 class="rt-h1">{{ display_title }}</h1>
+
+        <div class="rt-buy__ratingline">
+          {%- if rating -%}
+            {% render 'rt-stars', rating: rating, count: rating_count %}
+            <a href="#Reviews">Read {{ rating_count }} review{{ rating_count | pluralize: '', 's' }}</a>
+          {%- endif -%}
+          {%- comment -%}
+            SKU lives in the specification table, not here. On a phone it took
+            a whole line of the buy box to tell a buyer something they only
+            need once they are already comparing part numbers.
+          {%- endcomment -%}
+          {%- if category_label != blank -%}
+            <span class="rt-lbl">{{ category_label }}</span>
+          {%- endif -%}
+        </div>
+
+        <div class="rt-buy__price">
+          <span class="rt-price__now{% if on_sale %} rt-price__now--sale{% endif %} rt-num" data-price-now>{{ v.price | money }}</span>
+          <s class="rt-price__was rt-num" data-price-was {% unless on_sale %}hidden{% endunless %}>{{ v.compare_at_price | money }}</s>
+          <span class="rt-price__save" data-price-save {% unless on_sale %}hidden{% endunless %}>Save {{ save_pct }}%</span>
+          <p class="rt-buy__unit rt-num" data-unit-price{% unless v.unit_price %} hidden{% endunless %}>{{ v.unit_price | money }} per {{ v.unit_price_measurement.reference_value }}{{ v.unit_price_measurement.reference_unit }}</p>
+        </div>
+
+        {%- if s.pitch != blank or product.metafields.custom.pitch -%}
+          <p class="rt-buy__pitch">{{ product.metafields.custom.pitch | default: s.pitch }}</p>
+        {%- endif -%}
+
+        <hr class="rt-buy__hr">
+
+        {%- assign size_guide_content = product.metafields.custom.size_guide -%}
+        {%- assign has_size_guide = false -%}
+        {%- if size_guide_content != blank -%}
+          {%- assign has_size_guide = true -%}
+        {%- elsif s.show_size_guide and s.size_guide != blank -%}
+          {%- assign size_guide_content = s.size_guide -%}
+          {%- assign has_size_guide = true -%}
+        {%- endif -%}
+        {%- form 'product', product, id: 'ProductForm', class: 'rt-stack' -%}
+          <input type="hidden" name="id" value="{{ v.id }}" data-product-variant-id disabled>
+          <input type="hidden" value="{{ display_title | escape }}" data-display-title>
+
+          {% render 'rt-native-variant', product: product, selected_variant: v, section_id: section.id %}
+
+          {%- unless product.has_only_default_variant -%}
+            {%- for option in product.options_with_values -%}
+              {% render 'rt-product-option', product: product, option: option, opt_index: forloop.index0, has_size_guide: has_size_guide %}
+            {%- endfor -%}
+
+            <p class="rt-variant-summary" data-variant-summary aria-live="polite">
+              <span>Selected option</span>
+              <strong data-variant-summary-value>{{ v.title }}</strong>
+              <span class="visually-hidden" data-variant-summary-price></span>
+            </p>
+          {%- endunless -%}
+
+          {%- comment -%}
+            Auto-Ship is a real Shopify selling plan, not a decorative radio.
+            The block only renders when the product actually has a subscription
+            plan attached, so the store never advertises a saving it cannot
+            apply at checkout.
+          {%- endcomment -%}
+          {%- if product.selling_plan_groups.size > 0 -%}
+          {%- if s.show_autoship or product.requires_selling_plan -%}
+            <div class="rt-modes" role="radiogroup" aria-label="Purchase type">
+              {%- unless product.requires_selling_plan -%}
+              <label class="rt-mode">
+                <input type="radio" name="selling_plan" value=""{% unless v.selected_selling_plan_allocation %} checked{% endunless %}>
+                <span>
+                  <span class="rt-mode__t">One-time purchase</span>
+                  <span class="rt-mode__d">Delivered once, no commitment.</span>
+                </span>
+                <span class="rt-mode__save rt-num" data-plan-price>{{ v.price | money }}</span>
+              </label>
+              {%- endunless -%}
+
+              {%- for group in product.selling_plan_groups -%}
+                {%- for plan in group.selling_plans -%}
+                  {%- assign allocation = nil -%}
+                  {%- for candidate in v.selling_plan_allocations -%}{%- if candidate.selling_plan.id == plan.id -%}{%- assign allocation = candidate -%}{%- break -%}{%- endif -%}{%- endfor -%}
+                  <label class="rt-mode">
+                    <input type="radio" name="selling_plan" value="{{ plan.id }}"{% if product.requires_selling_plan %} required{% endif %}{% if v.selected_selling_plan_allocation.selling_plan.id == plan.id %} checked{% endif %}{% unless allocation %} disabled{% endunless %}>
+                    <span>
+                      <span class="rt-mode__t">{{ plan.name | escape }}</span>
+                      <span class="rt-mode__d">{{ plan.description | default: 'Review the purchase terms before ordering.' }}</span>
+                    </span>
+                    <span class="rt-mode__save rt-num" data-plan-price>{% if allocation %}{{ allocation.price | money }}{% else %}Unavailable for this option{% endif %}</span>
+                  </label>
+                {%- endfor -%}
+              {%- endfor -%}
+            </div>
+            <p class="rt-form__err" data-plan-status role="status" hidden></p>
+          {%- endif -%}
+          {%- endif -%}
+
+          <div class="rt-stockrow">
+            <p class="rt-stock rt-stock--{% if v.available %}in{% else %}out{% endif %}" data-stock>
+              {%- if v.available -%}
+                Available to order
+              {%- elsif product.available -%}
+                This option is unavailable. Try another option.
+              {%- else -%}
+                No options are available to order
+              {%- endif -%}
+            </p>
+
+            <button type="button" class="rt-pdp__incart" data-cart-awareness="{{ product.handle | escape }}" data-cart-open hidden
+                    aria-label="In your cart — open your cart">
+              {% render 'rt-icon', icon: 'cart' %}
+              <span>In your cart</span>
+            </button>
+          </div>
+
+          <div class="rt-buy__actions{% unless product.available %} rt-buy__actions--unavailable{% endunless %}" data-atc-anchor>
+            <div class="rt-qty"{% unless product.available %} hidden{% endunless %}>
+              <button type="button" data-qty-step="-1" aria-label="Decrease quantity"{% unless product.available %} disabled{% endunless %}>{% render 'rt-icon', icon: 'minus' %}</button>
+              <input type="number" name="quantity" value="{{ v.quantity_rule.min | default: 1 }}" min="{{ v.quantity_rule.min | default: 1 }}"{% if v.quantity_rule.max %} max="{{ v.quantity_rule.max }}"{% endif %} step="{{ v.quantity_rule.increment | default: 1 }}" required aria-label="Quantity"{% unless product.available %} disabled{% endunless %}>
+              <button type="button" data-qty-step="1" aria-label="Increase quantity"{% unless product.available %} disabled{% endunless %}>{% render 'rt-icon', icon: 'plus' %}</button>
+            </div>
+
+            <button type="submit" name="add" class="rt-btn rt-btn--primary rt-btn--lg" data-atc
+                    data-label-available="{{ s.atc_label | default: 'Add to cart' | escape }}"
+                    data-variant-available="{{ v.available }}"
+                    {% unless product.available %}disabled{% endunless %}>
+              {% if product.available %}{{ s.atc_label | default: 'Add to cart' }}{% else %}Unavailable{% endif %}
+            </button>
+
+            <button type="button" class="rt-buy__save" data-wishlist-toggle="{{ product.handle | escape }}"
+                    aria-pressed="false" aria-label="Save {{ display_title | escape }} to saved items">
+              {% render 'rt-icon', icon: 'heart' %}
+            </button>
+          </div>
+
+          {%- if s.show_payment_button and product.available -%}
+            <div class="rt-buy__buynow" data-product-payment hidden>{{ form | payment_button }}</div>
+          {%- endif -%}
+
+          <p class="rt-news__err" data-atc-error hidden></p>
+        {%- endform -%}
+
+        {%- unless product.available -%}
+          <div class="rt-unavailable-help">
+            <p>This product has no orderable options. We do not have a confirmed restock date.</p>
+            <div class="rt-unavailable-help__links">
+              <a class="rt-btn rt-btn--outline" href="{{ collections['all'].url | default: '/collections/all' }}?filter.v.availability=1">Browse available products</a>
+              <a class="rt-textlink" href="{{ pages['contact'].url | default: '/pages/contact' }}">Ask about alternatives {% render 'rt-icon', icon: 'arrow-right' %}</a>
+            </div>
+          </div>
+        {%- endunless -%}
+
+        {%- comment -%}
+          Printify's app block does not suppress itself on unrelated Shopify
+          products. Vendor is the stable boundary: CJ/imported products never
+          receive a personalization control, while Printify products keep the
+          installed app's complete modal and saved-design behavior.
+        {%- endcomment -%}
+        {%- if product.vendor == 'Printify' -%}
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when '@app' -%}
+                {% render block %}
+            {%- endcase -%}
+          {%- endfor -%}
+        {%- endif -%}
+
+        <nav class="rt-buy__policy-links" aria-label="Order policies">
+          {%- if shop.shipping_policy != blank -%}
+            <a href="{{ shop.shipping_policy.url }}">
+              {% render 'rt-icon', icon: 'truck' %}
+              <span>Shipping options</span>
+              {% render 'rt-icon', icon: 'chevron-right' %}
+            </a>
+          {%- else -%}
+            <span>
+              {% render 'rt-icon', icon: 'truck' %}
+              <span>Shipping options shown at checkout</span>
+            </span>
+          {%- endif -%}
+          {%- if shop.refund_policy != blank -%}
+            <a href="{{ shop.refund_policy.url }}">
+              {% render 'rt-icon', icon: 'refresh' %}
+              <span>Return eligibility</span>
+              {% render 'rt-icon', icon: 'chevron-right' %}
+            </a>
+          {%- endif -%}
+        </nav>
+
+        <div class="rt-assure">
+          <div class="rt-assure__row">
+            {% render 'rt-icon', icon: 'lock' %}
+            <div>
+              <strong>{{ s.ship_title | default: 'Secure checkout' }}</strong>
+              <span>{{ s.ship_text | default: 'Payment and checkout are handled securely through Shopify.' }}</span>
+            </div>
+          </div>
+          <div class="rt-assure__row">
+            {% render 'rt-icon', icon: 'headset' %}
+            <div>
+              <strong>{{ s.returns_title | default: 'Questions before ordering?' }}</strong>
+              <span>
+                {%- assign assure_contact_url = pages['contact'].url | default: '/pages/contact' -%}
+                {%- assign assure_contact_text = s.returns_text | default: 'Contact us if you need help interpreting a size, style, or product option.' -%}
+                {%- assign assure_contact_link = '<a href="' | append: assure_contact_url | append: '">Contact us</a>' -%}
+                {{ assure_contact_text | replace_first: 'Contact us', assure_contact_link }}
+              </span>
+            </div>
+          </div>
+          <div class="rt-assure__row">
+            {% render 'rt-icon', icon: 'info' %}
+            <div>
+              <strong>{{ s.guarantee_title | default: 'Check the selected option' }}</strong>
+              <span>{{ s.guarantee_text | default: 'Confirm the chosen style, size, color, and product details before checkout.' }}</span>
+            </div>
+          </div>
+        </div>
+
+        {% render 'rt-pdp-situations', product: product %}
+
+        {%- liquid
+          assign measure_label_key = category_label | downcase
+          assign measure_kind = ''
+          if measure_label_key contains 'collar' or measure_label_key contains 'leash' or measure_label_key contains 'harness'
+            assign measure_kind = 'walk'
+          elsif measure_label_key contains 'apparel' or measure_label_key contains 'clothes' or measure_label_key contains 'coat' or measure_label_key contains 'jacket'
+            assign measure_kind = 'apparel'
+          elsif measure_label_key contains 'beds' or measure_label_key contains 'comfort'
+            assign measure_kind = 'comfort'
+          elsif measure_label_key contains 'carrier' or measure_label_key contains 'travel'
+            assign measure_kind = 'travel'
+          endif
+        -%}
+        {%- if measure_kind != blank -%}
+          {% render 'rt-pdp-measure', kind: measure_kind %}
+        {%- endif -%}
+
+        {%- if s.cert_1 != blank or s.cert_2 != blank or s.cert_3 != blank -%}
+          <div class="rt-certs">
+            {%- if s.cert_1 != blank -%}<span class="rt-chip">{% render 'rt-icon', icon: 'stethoscope' %}{{ s.cert_1 }}</span>{%- endif -%}
+            {%- if s.cert_2 != blank -%}<span class="rt-chip">{% render 'rt-icon', icon: 'leaf' %}{{ s.cert_2 }}</span>{%- endif -%}
+            {%- if s.cert_3 != blank -%}<span class="rt-chip">{% render 'rt-icon', icon: 'shield-check' %}{{ s.cert_3 }}</span>{%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- comment -%} ---------- Accordions ---------- {%- endcomment -%}
+        <div class="rt-acc">
+          {%- assign curated_description = product.metafields.custom.barkpulse_description -%}
+          {%- assign supplier_description = product.description -%}
+          {%- assign supplier_description = supplier_description | replace: 'undefined', '' | replace: 'Undefined', '' -%}
+          {%- if supplier_description contains 'cjdropshipping.com' -%}
+            {%- if supplier_description contains '<b>Product Image:</b>' -%}
+              {%- assign supplier_description = supplier_description | split: '<b>Product Image:</b>' | first -%}
+            {%- elsif supplier_description contains '<strong>Product Image:</strong>' -%}
+              {%- assign supplier_description = supplier_description | split: '<strong>Product Image:</strong>' | first -%}
+            {%- elsif supplier_description contains '<b>Product Images:</b>' -%}
+              {%- assign supplier_description = supplier_description | split: '<b>Product Images:</b>' | first -%}
+            {%- endif -%}
+            {%- assign supplier_description = supplier_description | replace: '<img ', '<img loading="lazy" decoding="async" ' -%}
+          {%- endif -%}
+          {%- if curated_description == blank and supplier_description contains 'Estimated delivery:' -%}
+            {%- assign description_fragments = supplier_description | split: '<li>' -%}
+            {%- capture cleaned_supplier_description -%}
+              {%- for fragment in description_fragments -%}
+                {%- if forloop.first -%}
+                  {{- fragment -}}
+                {%- else -%}
+                  {%- assign fragment_label = fragment | downcase -%}
+                  {%- if fragment_label contains '<strong>estimated delivery:' and fragment contains '</li>' -%}
+                    {%- assign delivery_item = fragment | split: '</li>' | first | append: '</li>' -%}
+                    {{- fragment | remove_first: delivery_item -}}
+                  {%- else -%}
+                    {{- '<li>' -}}{{- fragment -}}
+                  {%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endcapture -%}
+            {%- assign supplier_description = cleaned_supplier_description -%}
+          {%- endif -%}
+          {%- if curated_description != blank or product.description != blank -%}
+            <div class="rt-acc__item">
+              <button type="button" class="rt-acc__btn" aria-expanded="true" aria-controls="AccDesc" id="AccDescBtn">
+                {{ s.desc_heading | default: 'Description' }}
+                {% render 'rt-icon', icon: 'chevron-down' %}
+              </button>
+              <div class="rt-acc__panel" id="AccDesc" data-open="true" aria-labelledby="AccDescBtn">
+                <div><div class="rt-acc__inner">
+                  {%- if curated_description != blank -%}
+                    {{ curated_description | metafield_tag }}
+                  {%- else -%}
+                    <p class="rt-source-note">
+                      {% render 'rt-icon', icon: 'info' %}
+                      <span>Supplier-provided listing details. Confirm measurements, materials, compatibility, and included items before ordering.</span>
+                    </p>
+                    <div class="rt-supplier-copy" data-supplier-copy>
+                      {{ supplier_description }}
+                    </div>
+                  {%- endif -%}
+                </div></div>
+              </div>
+            </div>
+          {%- endif -%}
+
+          <div class="rt-acc__item">
+            <button type="button" class="rt-acc__btn" aria-expanded="false" aria-controls="AccSpec" id="AccSpecBtn">
+              Specifications
+              {% render 'rt-icon', icon: 'chevron-down' %}
+            </button>
+            <div class="rt-acc__panel" id="AccSpec" data-open="false" aria-labelledby="AccSpecBtn">
+              <div><div class="rt-acc__inner">
+                {%- if product.metafields.custom.specifications != blank -%}
+                  {{ product.metafields.custom.specifications }}
+                {%- else -%}
+                  <table class="rt-spec">
+                    <tbody>
+                      {%- if product.vendor != blank and vendor_key != 'petpulse' and vendor_key != 'barkpulse' -%}<tr><th>Brand or supplier</th><td>{{ product.vendor }}</td></tr>{%- endif -%}
+                      {% render 'rt-variant-specs', variant: v %}
+                      {%- for block in section.blocks -%}
+                        {%- if block.type == 'spec' -%}
+                          <tr {{ block.shopify_attributes }}><th>{{ block.settings.key }}</th><td>{{ block.settings.value }}</td></tr>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </tbody>
+                  </table>
+                {%- endif -%}
+              </div></div>
+            </div>
+          </div>
+
+          {%- if has_size_guide -%}
+            <div class="rt-acc__item">
+              <button type="button" class="rt-acc__btn" aria-expanded="false" aria-controls="AccSizing" id="AccSizingBtn">
+                Sizing guide
+                {% render 'rt-icon', icon: 'chevron-down' %}
+              </button>
+              <div class="rt-acc__panel" id="AccSizing" data-open="false" aria-labelledby="AccSizingBtn">
+                <div><div class="rt-acc__inner">
+                  {{ size_guide_content }}
+                </div></div>
+              </div>
+            </div>
+          {%- endif -%}
+
+          {%- assign care_content = product.metafields.custom.care | default: s.care_text -%}
+          {%- if care_content != blank -%}
+            <div class="rt-acc__item">
+              <button type="button" class="rt-acc__btn" aria-expanded="false" aria-controls="AccCare" id="AccCareBtn">
+                Care &amp; cleaning
+                {% render 'rt-icon', icon: 'chevron-down' %}
+              </button>
+              <div class="rt-acc__panel" id="AccCare" data-open="false" aria-labelledby="AccCareBtn">
+                <div><div class="rt-acc__inner">{{ care_content }}</div></div>
+              </div>
+            </div>
+          {%- endif -%}
+
+          <div class="rt-acc__item">
+            <button type="button" class="rt-acc__btn" aria-expanded="false" aria-controls="AccShip" id="AccShipBtn">
+              Delivery &amp; returns
+              {% render 'rt-icon', icon: 'chevron-down' %}
+            </button>
+            <div class="rt-acc__panel" id="AccShip" data-open="false" aria-labelledby="AccShipBtn">
+              <div><div class="rt-acc__inner">
+                <ul class="rt-policy-list">
+                  <li>Available delivery methods and final shipping costs are shown at checkout.</li>
+                  {%- if shop.shipping_policy != blank -%}
+                    <li><a href="{{ shop.shipping_policy.url }}">Read the shipping policy</a> before ordering.</li>
+                  {%- else -%}
+                    <li>Contact us before ordering if you need a delivery estimate for a specific item.</li>
+                  {%- endif -%}
+                  {%- if shop.refund_policy != blank -%}
+                    <li><a href="{{ shop.refund_policy.url }}">Read the refund policy</a> for return eligibility and instructions.</li>
+                  {%- else -%}
+                    <li>Contact us before ordering if you need return-eligibility details for a specific item.</li>
+                  {%- endif -%}
+                </ul>
+                {%- if s.shipping_text != blank -%}<div class="rt-policy-note">{{ s.shipping_text }}</div>{%- endif -%}
+              </div></div>
+            </div>
+          </div>
+
+          {%- assign faq_count = 0 -%}
+          {%- for block in section.blocks -%}{%- if block.type == 'faq' -%}{%- assign faq_count = faq_count | plus: 1 -%}{%- endif -%}{%- endfor -%}
+          {%- if faq_count > 0 -%}
+            <div class="rt-acc__item">
+              <button type="button" class="rt-acc__btn" aria-expanded="false" aria-controls="AccFaq" id="AccFaqBtn">
+                Questions owners ask
+                {% render 'rt-icon', icon: 'chevron-down' %}
+              </button>
+              <div class="rt-acc__panel" id="AccFaq" data-open="false" aria-labelledby="AccFaqBtn">
+                <div><div class="rt-acc__inner">
+                  <dl>
+                    {%- for block in section.blocks -%}
+                      {%- if block.type == 'faq' -%}
+                        <dt style="font-weight:700;color:var(--bp-ink);margin-top:1rem;" {{ block.shopify_attributes }}>{{ block.settings.q }}</dt>
+                        <dd style="margin:0.35rem 0 0;">{{ block.settings.a }}</dd>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </dl>
+                </div></div>
+              </div>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% render 'rt-product-sticky-atc', product: product, selected_variant: v, display_title: display_title, product_settings: s %}
+</petpulse-product-detail>
+
+<script>
+  (() => {
+    const button = document.querySelector('[data-share]');
+    if (!button || button.dataset.ready === 'true') return;
+    button.dataset.ready = 'true';
+    const status = document.querySelector('[data-share-status]');
+    const shareUrl = () => {
+      const url = new URL(document.querySelector('link[rel="canonical"]')?.href || window.location.href);
+      const variant = new URL(window.location.href).searchParams.get('variant');
+      url.search = ''; url.hash = '';
+      if (variant) url.searchParams.set('variant', variant);
+      return url.href;
+    };
+    const announce = (message) => {
+      if (!status) return;
+      status.textContent = '';
+      window.setTimeout(() => { status.textContent = message; }, 60);
+    };
+    button.addEventListener('click', async () => {
+      const url = shareUrl();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: document.title, url });
+          return;
+        } catch (error) {
+          if (error && error.name === 'AbortError') return; // shopper closed the share sheet
+        }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(url);
+          announce('Link copied to your clipboard.');
+          return;
+        } catch (_) {}
+      }
+      announce('Copy this page’s address to share it.');
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Product",
+  "settings": [
+    { "type": "text", "id": "atc_label", "label": "Add to cart label", "default": "Add to cart" },
+    { "type": "checkbox", "id": "show_payment_button", "label": "Show express checkout button", "default": true },
+    { "type": "textarea", "id": "pitch", "label": "Fallback one-line pitch", "info": "Used when the product has no `custom.pitch` metafield. Keep this factual and category-neutral.", "default": "Review the available options and supplier-provided details before choosing the right fit for your pet." },
+    { "type": "header", "content": "Auto-Ship" },
+    { "type": "checkbox", "id": "show_autoship", "label": "Offer Auto-Ship", "default": true, "info": "Only appears on products that have a Shopify subscription selling plan attached. Set the saving on the selling plan itself so the discount is real at checkout." },
+    { "type": "header", "content": "Reassurance under the button" },
+    { "type": "text", "id": "ship_title", "label": "First note title", "default": "Secure checkout" },
+    { "type": "textarea", "id": "ship_text", "label": "First note text", "default": "Payment and checkout are handled securely through Shopify." },
+    { "type": "text", "id": "returns_title", "label": "Second note title", "default": "Questions before ordering?" },
+    { "type": "textarea", "id": "returns_text", "label": "Second note text", "default": "Contact us if you need help interpreting a size, style, or product option." },
+    { "type": "text", "id": "guarantee_title", "label": "Third note title", "default": "Check the selected option" },
+    { "type": "textarea", "id": "guarantee_text", "label": "Third note text", "default": "Confirm the chosen style, size, color, and product details before checkout." },
+    { "type": "header", "content": "Verified product labels" },
+    { "type": "text", "id": "cert_1", "label": "First" },
+    { "type": "text", "id": "cert_2", "label": "Second" },
+    { "type": "text", "id": "cert_3", "label": "Third" },
+    { "type": "header", "content": "Accordions" },
+    { "type": "text", "id": "desc_heading", "label": "Description heading", "default": "Description" },
+    { "type": "checkbox", "id": "show_size_guide", "label": "Show sizing guide when content exists", "default": false },
+    { "type": "richtext", "id": "size_guide", "label": "Sizing guide", "info": "Only add a chart that is valid for every product using this template. Prefer a product metafield." },
+    { "type": "richtext", "id": "care_text", "label": "Care & cleaning", "info": "Only add instructions that are valid for every product using this template. Prefer a product metafield." },
+    { "type": "richtext", "id": "shipping_text", "label": "Delivery information", "info": "Add only after the store's delivery policy is confirmed." }
+  ],
+  "blocks": [
+    {
+      "type": "spec",
+      "name": "Specification row",
+      "settings": [
+        { "type": "text", "id": "key", "label": "Label" },
+        { "type": "text", "id": "value", "label": "Value" }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "q", "label": "Question" },
+        { "type": "textarea", "id": "a", "label": "Answer" }
+      ]
+    },
+    { "type": "@app" }
+  ]
+}
+{% endschema %}

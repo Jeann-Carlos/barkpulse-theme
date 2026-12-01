@@ -1,0 +1,77 @@
+{%- comment -%}
+  Shared field markup for a Shopify customer_address form. Renders into
+  whichever `form` object the caller passed (new or edit context) so
+  main-addresses.liquid only needs one implementation for both.
+{%- endcomment -%}
+
+<div class="rt-field-row">
+  <div class="rt-field">
+    <label for="AddressFirstName_{{ form.id }}">First name</label>
+    <input type="text" id="AddressFirstName_{{ form.id }}" name="address[first_name]" value="{{ form.first_name | escape }}" autocomplete="given-name">
+  </div>
+  <div class="rt-field">
+    <label for="AddressLastName_{{ form.id }}">Last name</label>
+    <input type="text" id="AddressLastName_{{ form.id }}" name="address[last_name]" value="{{ form.last_name | escape }}" autocomplete="family-name">
+  </div>
+</div>
+
+<div class="rt-field">
+  <label for="AddressCompany_{{ form.id }}">Company (optional)</label>
+  <input type="text" id="AddressCompany_{{ form.id }}" name="address[company]" value="{{ form.company | escape }}" autocomplete="organization">
+</div>
+
+<div class="rt-field">
+  <label for="AddressAddress1_{{ form.id }}">Address</label>
+  <input type="text" id="AddressAddress1_{{ form.id }}" name="address[address1]" value="{{ form.address1 | escape }}" autocomplete="address-line1" required>
+</div>
+
+<div class="rt-field">
+  <label for="AddressAddress2_{{ form.id }}">Apartment, suite, etc. (optional)</label>
+  <input type="text" id="AddressAddress2_{{ form.id }}" name="address[address2]" value="{{ form.address2 | escape }}" autocomplete="address-line2">
+</div>
+
+<div class="rt-field-row">
+  <div class="rt-field">
+    <label for="AddressCity_{{ form.id }}">City</label>
+    <input type="text" id="AddressCity_{{ form.id }}" name="address[city]" value="{{ form.city | escape }}" autocomplete="address-level2" required>
+  </div>
+  <div class="rt-field">
+    <label for="AddressZip_{{ form.id }}">Postal / ZIP code</label>
+    <input type="text" id="AddressZip_{{ form.id }}" name="address[zip]" value="{{ form.zip | escape }}" autocomplete="postal-code">
+  </div>
+</div>
+
+<div class="rt-field-row">
+  <div class="rt-field">
+    <label for="AddressCountry_{{ form.id }}">Country / region</label>
+    <select
+      id="AddressCountry_{{ form.id }}"
+      name="address[country]"
+      autocomplete="country-name"
+      data-address-country-select
+      data-default="{{ form.country | escape }}">
+      {{ country_option_tags }}
+    </select>
+  </div>
+  <div class="rt-field" id="AddressProvinceWrap_{{ form.id }}" {% unless form.country_disabled %}data-has-provinces{% endunless %}>
+    <label for="AddressProvince_{{ form.id }}">State / province</label>
+    <select id="AddressProvince_{{ form.id }}" name="address[province]" autocomplete="address-level1" data-default="{{ form.province | escape }}"></select>
+  </div>
+</div>
+
+<div class="rt-field">
+  <label for="AddressPhone_{{ form.id }}">Phone (optional)</label>
+  <input type="tel" id="AddressPhone_{{ form.id }}" name="address[phone]" value="{{ form.phone | escape }}" autocomplete="tel">
+</div>
+
+<script src="{{ 'shopify_common.js' | global_asset_url }}" defer="defer"></script>
+<script defer>
+  document.addEventListener('DOMContentLoaded', function () {
+    var countrySelect = document.getElementById('AddressCountry_{{ form.id }}');
+    var provinceWrap = document.getElementById('AddressProvinceWrap_{{ form.id }}');
+    if (!countrySelect || !window.Shopify || !Shopify.CountryProvinceSelector) return;
+    new Shopify.CountryProvinceSelector('AddressCountry_{{ form.id }}', 'AddressProvince_{{ form.id }}', {
+      hideElement: provinceWrap ? provinceWrap.id : null
+    });
+  });
+</script>

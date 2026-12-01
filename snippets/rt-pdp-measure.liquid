@@ -1,0 +1,155 @@
+{%- comment -%}
+  Fit-measuring helper for sizing-heavy categories. Teaches the measurements
+  every listing should be compared against; it never recommends a size because
+  supplier charts vary between products.
+  kind: 'walk' (default) | 'apparel' | 'comfort' | 'travel'
+{%- endcomment -%}
+
+{%- liquid
+  assign measure_kind = kind | default: 'walk'
+  if measure_kind == 'apparel'
+    assign measure_link = collections['apparel-style'].url | default: '/collections/apparel-style'
+    assign measure_link_label = 'More apparel & style questions'
+    assign measure_intro = 'Every apparel listing is compared against two body measurements. Take both with a soft tape while your pet stands naturally.'
+    assign measure_diagram_label = 'Diagram: measure along the back from the base of the neck to the base of the tail, and around the widest part of the chest just behind the front legs.'
+  elsif measure_kind == 'comfort'
+    assign measure_link = collections['beds-comfort'].url | default: '/collections/beds-comfort'
+    assign measure_link_label = 'More beds & comfort questions'
+    assign measure_intro = 'Every bed and comfort listing is compared against two measurements. Check both before choosing a size.'
+    assign measure_diagram_label = 'Diagram: measure your pet nose to tail while fully stretched out, and compare the listed footprint with the space where the bed will go.'
+  elsif measure_kind == 'travel'
+    assign measure_link = collections['carriers-travel'].url | default: '/collections/carriers-travel'
+    assign measure_link_label = 'More carriers & travel questions'
+    assign measure_intro = 'Every carrier and travel listing is compared against what it must hold and how it is used. Check both before ordering.'
+    assign measure_diagram_label = 'Diagram: compare the listed internal dimensions with the pet or items the product must hold.'
+  else
+    assign measure_link = collections['collars-leads-harnesses'].url | default: '/collections/collars-leads-harnesses'
+    assign measure_link_label = 'More collar & harness questions'
+    assign measure_intro = 'Every collar and harness listing is compared against two measurements. Take both with a soft tape while your pet stands naturally.'
+    assign measure_diagram_label = 'Diagram: measure around the middle of the neck where a collar sits, and around the widest part of the chest just behind the front legs for a harness.'
+  endif
+-%}
+
+<section class="rt-pdp-measure" aria-labelledby="PdpMeasureTitle">
+  <h3 id="PdpMeasureTitle">Measure before you order</h3>
+  <p>{{ measure_intro }}</p>
+
+  <div class="rt-pdp-measure__figure">
+    <svg viewBox="0 0 260 150" role="img" aria-label="{{ measure_diagram_label }}">
+      <g class="rt-measure__draw" fill="none" stroke="var(--bp-ink-2)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="48" cy="52" r="17" pathLength="1"/>
+        <path d="M40 38l-7-13 13 5z" pathLength="1"/>
+        <path d="M63 50c7-1 12 0 15 3" pathLength="1"/>
+        <rect x="64" y="62" width="96" height="42" rx="18" pathLength="1"/>
+        <path d="M84 102v28M104 104v26M134 104v26M152 102v28" pathLength="1"/>
+        <path d="M160 68c10-2 16-8 18-16" pathLength="1"/>
+      </g>
+      <circle class="rt-measure__dot" cx="79" cy="54" r="1.8" fill="var(--bp-ink-2)"/>
+      {%- if measure_kind == 'apparel' -%}
+        <g class="rt-measure__dash" fill="none" stroke="var(--bp-pine)" stroke-width="1.8" stroke-dasharray="4 4">
+          <path d="M68 58h90"/>
+          <path d="M68 53v10M158 53v10"/>
+          <path d="M110 56c8 16 8 38 0 56"/>
+        </g>
+        <g class="rt-measure__dash" fill="var(--bp-pine-ink)" font-size="9.5" font-weight="800" letter-spacing="0.08em">
+          <text x="96" y="49">BACK</text>
+          <text x="126" y="88">CHEST</text>
+        </g>
+      {%- elsif measure_kind == 'comfort' -%}
+        <g class="rt-measure__dash" fill="none" stroke="var(--bp-pine)" stroke-width="1.8" stroke-dasharray="4 4">
+          <path d="M38 134h146"/>
+          <path d="M38 129v10M184 129v10"/>
+        </g>
+        <g class="rt-measure__dash" fill="var(--bp-pine-ink)" font-size="9.5" font-weight="800" letter-spacing="0.08em">
+          <text x="66" y="146">FULLY STRETCHED</text>
+        </g>
+      {%- elsif measure_kind == 'travel' -%}
+        <g class="rt-measure__dash" fill="none" stroke="var(--bp-pine)" stroke-width="1.8" stroke-dasharray="4 4">
+          <rect x="28" y="26" width="176" height="102" rx="14"/>
+        </g>
+        <g class="rt-measure__dash" fill="var(--bp-pine-ink)" font-size="9.5" font-weight="800" letter-spacing="0.08em">
+          <text x="74" y="19">INTERNAL SPACE</text>
+        </g>
+      {%- else -%}
+        <g class="rt-measure__dash" fill="none" stroke="var(--bp-pine)" stroke-width="1.8" stroke-dasharray="4 4">
+          <path d="M62 34c6 14 6 42 0 58"/>
+          <path d="M110 56c8 16 8 38 0 56"/>
+        </g>
+        <g class="rt-measure__dash" fill="var(--bp-pine-ink)" font-size="9.5" font-weight="800" letter-spacing="0.08em">
+          <text x="30" y="26">NECK</text>
+          <text x="118" y="48">CHEST</text>
+        </g>
+      {%- endif -%}
+    </svg>
+  </div>
+
+  <div class="rt-pdp-measure__list">
+    {%- if measure_kind == 'apparel' -%}
+      <div>
+        <strong>Back — from neck to tail</strong>
+        <span>The base of the neck to the base of the tail, along the spine.</span>
+      </div>
+      <div>
+        <strong>Chest — for full coverage</strong>
+        <span>Around the widest part of the chest, just behind the front legs.</span>
+      </div>
+    {%- elsif measure_kind == 'comfort' -%}
+      <div>
+        <strong>Length — fully stretched</strong>
+        <span>Nose to tail with the legs extended, then add a little room.</span>
+      </div>
+      <div>
+        <strong>Footprint — where it goes</strong>
+        <span>Compare the listed dimensions with the floor space, crate, or travel spot.</span>
+      </div>
+    {%- elsif measure_kind == 'travel' -%}
+      <div>
+        <strong>Usable space — what it must hold</strong>
+        <span>Compare the listed internal or usable dimensions with your pet or the items it carries.</span>
+      </div>
+      <div>
+        <strong>Fit and access — how it is used</strong>
+        <span>Check openings, closures, attachment points, and any listed weight guidance.</span>
+      </div>
+    {%- else -%}
+      <div>
+        <strong>Neck — for collars</strong>
+        <span>Around the middle of the neck, where the collar will sit.</span>
+      </div>
+      <div>
+        <strong>Chest — for harnesses</strong>
+        <span>Around the widest point of the chest, just behind the front legs.</span>
+      </div>
+    {%- endif -%}
+  </div>
+
+  <p class="rt-pdp-measure__note">Sizes vary between suppliers. Compare your numbers with the measurements on this listing, and if the chart is missing, ask us before ordering.</p>
+
+  <a class="rt-pdp-measure__link" href="{{ measure_link }}#CollectionFaqTitle">
+    {{ measure_link_label }} {% render 'rt-icon', icon: 'arrow-right' %}
+  </a>
+</section>
+
+<script>
+  (() => {
+    const figure = document.querySelector('.rt-pdp-measure__figure');
+    if (!figure || figure.dataset.measureReady === 'true') return;
+    figure.dataset.measureReady = 'true';
+    // The diagram must never be hidden without the draw-on effect: reduced
+    // motion, a background tab, or no IntersectionObserver all get the
+    // settled final state immediately.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.hidden ||
+        !('IntersectionObserver' in window)) {
+      figure.classList.add('is-drawn');
+      return;
+    }
+    figure.classList.add('is-ready');
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      figure.classList.add('is-drawn');
+      observer.disconnect();
+    }, { rootMargin: '0px 0px -40px 0px' });
+    observer.observe(figure);
+  })();
+</script>

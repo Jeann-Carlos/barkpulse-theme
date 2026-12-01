@@ -1,0 +1,109 @@
+{%- comment -%}
+  Address book. New/edit forms use Shopify's address form_type conditionals so
+  one form snippet works for both add and edit — the pattern Shopify's own
+  reference themes use, since customer.addresses form ids are set at runtime.
+{%- endcomment -%}
+
+<div class="rt-wrap">
+  <div class="rt-account">
+    <header class="rt-colhead">
+      <nav class="rt-crumbs" aria-label="Breadcrumb">
+        <a href="{{ routes.account_url }}">My account</a>
+        {% render 'rt-icon', icon: 'chevron-right' %}
+        <span aria-current="page">Addresses</span>
+      </nav>
+      <h1 class="rt-h1">Addresses</h1>
+    </header>
+
+    <div class="rt-account__layout">
+      <nav class="rt-account__nav" aria-label="Account">
+        <a href="{{ routes.account_url }}">Orders</a>
+        <a href="{{ routes.account_addresses_url }}" aria-current="page">Addresses</a>
+        {%- form 'customer_logout' -%}
+          <button type="submit" class="rt-account__logout">Sign out</button>
+        {%- endform -%}
+      </nav>
+
+      <div class="rt-account__content">
+        <button type="button" class="rt-btn rt-btn--primary" data-address-toggle="AddAddress">Add a new address</button>
+
+        <div class="rt-authcard rt-address-form" id="AddAddress" hidden>
+          {%- form 'customer_address', customer.new_address -%}
+            <h2 class="rt-h3">New address</h2>
+            {%- render 'rt-address-fields', form: form -%}
+            <div class="rt-field-row rt-field-row--actions">
+              <button type="submit" class="rt-btn rt-btn--primary">Save address</button>
+              <button type="button" class="rt-btn rt-btn--ghost" data-address-toggle="AddAddress">Cancel</button>
+            </div>
+          {%- endform -%}
+        </div>
+
+        {%- if customer.addresses.size > 0 -%}
+          <div class="rt-address-list">
+            {%- for address in customer.addresses -%}
+              <div class="rt-address-card">
+                <div class="rt-address-card__body">
+                  {{ address | format_address }}
+                  {%- if address == customer.default_address %}<span class="rt-flag rt-flag--pine">Default</span>{% endif -%}
+                </div>
+                <div class="rt-address-card__actions">
+                  <button type="button" class="rt-btn rt-btn--sm rt-btn--ghost" data-address-toggle="EditAddress_{{ address.id }}">Edit</button>
+                  {%- assign delete_form_id = 'DeleteAddressForm_' | append: address.id -%}
+                  {%- form 'customer_address', address, id: delete_form_id, class: 'rt-address-card__delete' -%}
+                    <input type="hidden" name="_method" value="delete">
+                    <button
+                      type="submit"
+                      class="rt-btn rt-btn--sm rt-btn--ghost"
+                      data-confirm-delete="Delete this address?">
+                      Delete
+                    </button>
+                  {%- endform -%}
+                </div>
+
+                <div class="rt-authcard rt-address-form" id="EditAddress_{{ address.id }}" hidden>
+                  {%- form 'customer_address', address -%}
+                    <h2 class="rt-h3">Edit address</h2>
+                    {%- render 'rt-address-fields', form: form -%}
+                    <div class="rt-field-row rt-field-row--actions">
+                      <button type="submit" class="rt-btn rt-btn--primary">Update address</button>
+                      <button type="button" class="rt-btn rt-btn--ghost" data-address-toggle="EditAddress_{{ address.id }}">Cancel</button>
+                    </div>
+                  {%- endform -%}
+                </div>
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- else -%}
+          <div class="rt-empty">
+            {% render 'rt-icon', icon: 'map-pin' %}
+            <h2>No saved addresses</h2>
+            <p>Add an address to speed up checkout next time.</p>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    document.addEventListener('click', function (e) {
+      var toggle = e.target.closest('[data-address-toggle]');
+      if (toggle) {
+        var panel = document.getElementById(toggle.getAttribute('data-address-toggle'));
+        if (panel) panel.hidden = !panel.hidden;
+        return;
+      }
+      var del = e.target.closest('[data-confirm-delete]');
+      if (del && !window.confirm(del.getAttribute('data-confirm-delete'))) {
+        e.preventDefault();
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Addresses"
+}
+{% endschema %}

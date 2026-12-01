@@ -1,0 +1,52 @@
+{% layout none %}
+{%- comment -%}
+  Standalone gift card page. Loads retail.css (the theme's single stylesheet
+  since the Heritage Outfitter migration) so real tokens and components apply;
+  the earlier markup referenced bp-* classes from the retired stylesheet.
+{%- endcomment -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pet Pulse — Gift card</title>
+    {{ content_for_header }}
+    {{ 'retail.css' | asset_url | stylesheet_tag }}
+  </head>
+
+  <body>
+    <main class="rt-wrap" style="max-width: 34rem; padding-block: clamp(2.5rem, 7vw, 4.5rem); text-align: center;">
+      <p style="margin: 0; color: var(--bp-ink-2); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">Pet Pulse</p>
+      <h1 class="rt-h1" style="margin: 0.9rem 0 0.6rem;">Gift card</h1>
+      <p style="color: var(--bp-ink-2); margin-bottom: 2rem;">
+        Redeemable at Pet Pulse for pet essentials of your choosing.
+      </p>
+
+      <div style="border: 1px solid var(--bp-rule); background: var(--bp-paper); padding: 2rem 1.5rem; border-radius: var(--r-lg); box-shadow: var(--sh-2);">
+        <p style="margin: 0; color: var(--bp-ink-2); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">Value</p>
+        <p style="font-size: 2.5rem; font-weight: 700; margin: 0.4rem 0 1.6rem; font-variant-numeric: tabular-nums;">
+          {{ gift_card.balance | money }}
+        </p>
+
+        <p style="margin: 0; color: var(--bp-ink-2); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">Code</p>
+        <p style="font-size: 1rem; font-weight: 600; letter-spacing: 0.12em; margin: 0.4rem 0 0;">
+          {{ gift_card.code | format_code }}
+        </p>
+
+        {%- if gift_card.expires_on -%}
+          <p style="margin: 1.2rem 0 0; color: var(--bp-ink-2); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">
+            Expires {{ gift_card.expires_on | date: '%d.%m.%Y' }}
+          </p>
+        {%- endif -%}
+      </div>
+
+      {%- if gift_card.enabled and gift_card.expired != true -%}
+        <p style="margin-top: 2rem;">
+          <a class="rt-btn rt-btn--primary rt-btn--lg" href="{{ shop.url }}">Redeem</a>
+        </p>
+      {%- else -%}
+        <p style="margin-top: 2rem; color: var(--bp-signal-ink); font-weight: 700;">This gift card is no longer valid.</p>
+      {%- endif -%}
+    </main>
+  </body>
+</html>

@@ -1,0 +1,89 @@
+{%- comment -%}
+  Category navigation that preserves an active dog, cat, or bird scope.
+  Inputs: collection, active_handle, pet_scope (all, dog, cat, or bird).
+  Counts are shown only when they describe the destination exactly; Shopify
+  cannot expose scoped search counts here without performing the search.
+{%- endcomment -%}
+
+{%- liquid
+  assign browser_scope = pet_scope | default: 'all'
+  assign current_handle = active_handle | default: collection.handle
+  if current_handle contains 'bird'
+    assign browser_scope = 'bird'
+  endif
+  assign all_href = collections['all'].url | default: '/collections/all'
+
+  if browser_scope == 'cat'
+    assign all_query = 'tag:species-cat' | url_encode
+    assign all_href = routes.search_url | append: '?type=product&options%5Bunavailable_products%5D=hide&q=' | append: all_query
+  elsif browser_scope == 'dog'
+    assign all_query = '-tag:species-cat AND -tag:species-bird' | url_encode
+    assign all_href = routes.search_url | append: '?type=product&options%5Bunavailable_products%5D=hide&q=' | append: all_query
+  elsif browser_scope == 'bird'
+    assign all_href = collections['birds'].url | default: '/collections/birds'
+  endif
+-%}
+
+<nav class="rt-departments" aria-label="Shop by category">
+  <p class="rt-departments__title">Shop by category</p>
+  <a href="{{ all_href }}"{% if current_handle == 'all' or current_handle == blank and browser_scope != 'all' %} aria-current="page"{% endif %}>
+    <span class="rt-departments__label">{% if browser_scope == 'bird' %}All bird products{% elsif browser_scope == 'all' %}All pet products{% else %}All {{ browser_scope }} products{% endif %}</span>
+    {%- if browser_scope == 'bird' -%}
+      <span class="rt-departments__count">{{ collections['birds'].products_count }}</span>
+    {%- elsif browser_scope == 'all' -%}
+      <span class="rt-departments__count">{{ collections.all.products_count }}</span>
+    {%- endif -%}
+    {% render 'rt-icon', icon: 'chevron-right' %}
+  </a>
+  {%- if browser_scope == 'bird' -%}
+    {%- assign category_handles = 'bird-cages-habitats,bird-perches-stands,bird-toys-enrichment,bird-feeding-watering,bird-grooming-care,bird-travel-handling,bird-nesting-comfort,bird-accessories' | split: ',' -%}
+  {%- elsif browser_scope == 'all' -%}
+    {%- assign category_handles = 'collars-leads-harnesses,apparel-style,beds-comfort,bowls-feeding,toys-play,grooming-care,health-wellness,carriers-travel,waste-cleanup,birds' | split: ',' -%}
+  {%- else -%}
+    {%- assign category_handles = 'collars-leads-harnesses,apparel-style,beds-comfort,bowls-feeding,toys-play,grooming-care,health-wellness,carriers-travel,waste-cleanup' | split: ',' -%}
+  {%- endif -%}
+  {%- for handle in category_handles -%}
+    {%- assign category = collections[handle] -%}
+    {%- if category != blank -%}
+      {%- liquid
+        assign category_tag = blank
+        case handle
+          when 'collars-leads-harnesses'
+            assign category_tag = 'bp-walk'
+          when 'apparel-style'
+            assign category_tag = 'bp-apparel'
+          when 'beds-comfort'
+            assign category_tag = 'bp-comfort'
+          when 'bowls-feeding'
+            assign category_tag = 'bp-feeding'
+          when 'toys-play'
+            assign category_tag = 'bp-toys'
+          when 'grooming-care'
+            assign category_tag = 'bp-grooming'
+          when 'health-wellness'
+            assign category_tag = 'bp-health'
+          when 'carriers-travel'
+            assign category_tag = 'bp-travel'
+          when 'waste-cleanup'
+            assign category_tag = 'bp-waste'
+        endcase
+
+        assign category_href = category.url | append: '?filter.v.availability=1'
+        if browser_scope == 'bird' or handle == 'birds'
+          assign category_href = category.url
+        elsif browser_scope == 'cat'
+          assign category_query = 'tag:' | append: category_tag | append: ' AND tag:species-cat' | url_encode
+          assign category_href = routes.search_url | append: '?type=product&options%5Bunavailable_products%5D=hide&q=' | append: category_query
+        elsif browser_scope == 'dog'
+          assign category_query = 'tag:' | append: category_tag | append: ' AND -tag:species-cat AND -tag:species-bird' | url_encode
+          assign category_href = routes.search_url | append: '?type=product&options%5Bunavailable_products%5D=hide&q=' | append: category_query
+        endif
+      -%}
+      <a href="{{ category_href }}"{% if current_handle == handle %} aria-current="page"{% endif %}>
+        <span class="rt-departments__label">{{ category.title }}</span>
+        {%- unless browser_scope == 'cat' or browser_scope == 'dog' -%}<span class="rt-departments__count">{{ category.products_count }}</span>{%- endunless -%}
+        {% render 'rt-icon', icon: 'chevron-right' %}
+      </a>
+    {%- endif -%}
+  {%- endfor -%}
+</nav>
